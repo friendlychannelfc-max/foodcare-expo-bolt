@@ -4,7 +4,7 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  useColorScheme,
+  ScrollView,
   FlatList,
   TextInput,
 } from 'react-native';
@@ -83,7 +83,7 @@ export default function OrderHistoryScreen() {
     setSelectedOrder(null);
   }
 
-  const renderOrder = ({ item: order }: { item: Order }) => (
+  const renderOrder = (order: Order) => (
     <View
       style={[
         styles.orderCard,
@@ -93,6 +93,7 @@ export default function OrderHistoryScreen() {
         },
         shadows.md,
       ]}
+      key={order.id}
     >
       {/* Order Header */}
       <View style={styles.orderHeader}>
@@ -349,94 +350,95 @@ export default function OrderHistoryScreen() {
           </TouchableOpacity>
         )}
       </View>
-
-      {/* 🔍 Search + Filter Section */}
-      <View style={styles.searchFilterContainer}>
-        <View
-          style={[
-            styles.searchBar,
-            { backgroundColor: theme.backgroundSecondary },
-          ]}
-        >
-          <Search color={theme.textSecondary} size={18} />
-          <TextInput
-            style={[styles.searchInput, { color: theme.text }]}
-            placeholder="Search by ID or customer name..."
-            placeholderTextColor={theme.textTertiary}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
-        </View>
-        <View style={styles.filterRow}>
-          {['all', 'pending', 'completed', 'cancelled'].map((status, index) => (
-            <TouchableOpacity
-              key={status + index}
-              onPress={() =>
-                setStatusFilter(
-                  status as 'all' | 'pending' | 'completed' | 'cancelled'
-                )
-              }
-              style={[
-                styles.filterButton,
-                {
-                  backgroundColor:
-                    statusFilter === status
-                      ? theme.primaryLight
-                      : theme.backgroundSecondary,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.filterText,
-                  {
-                    color: theme.text,
-                  },
-                ]}
-              >
-                {status.charAt(0).toUpperCase() + status.slice(1)}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
-
-      {filteredOrders.length === 0 ? (
-        <View style={styles.emptyContainer}>
+      <ScrollView>
+        {/* 🔍 Search + Filter Section */}
+        <View style={styles.searchFilterContainer}>
           <View
             style={[
-              styles.emptyIcon,
+              styles.searchBar,
               { backgroundColor: theme.backgroundSecondary },
             ]}
           >
-            <Package color={theme.textTertiary} size={48} />
+            <Search color={theme.textSecondary} size={18} />
+            <TextInput
+              style={[styles.searchInput, { color: theme.text }]}
+              placeholder="Search by ID or customer name..."
+              placeholderTextColor={theme.textTertiary}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+            />
           </View>
-          {isLoading ? (
-            <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-              Loading orders...
-            </Text>
-          ) : (
-            <>
-              <Text style={[styles.emptyText, { color: theme.text }]}>
-                No orders found
-              </Text>
-              <Text
-                style={[styles.emptySubtext, { color: theme.textSecondary }]}
-              >
-                Try adjusting your search or filter
-              </Text>
-            </>
-          )}
+          <View style={styles.filterRow}>
+            {['all', 'pending', 'completed', 'cancelled'].map(
+              (status, index) => (
+                <TouchableOpacity
+                  key={status + index}
+                  onPress={() =>
+                    setStatusFilter(
+                      status as 'all' | 'pending' | 'completed' | 'cancelled'
+                    )
+                  }
+                  style={[
+                    styles.filterButton,
+                    {
+                      backgroundColor:
+                        statusFilter === status
+                          ? theme.primaryLight
+                          : theme.backgroundSecondary,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.filterText,
+                      {
+                        color: theme.text,
+                      },
+                    ]}
+                  >
+                    {status.charAt(0).toUpperCase() + status.slice(1)}
+                  </Text>
+                </TouchableOpacity>
+              )
+            )}
+          </View>
         </View>
-      ) : (
-        <FlatList
-          data={filteredOrders}
-          renderItem={renderOrder}
-          keyExtractor={(order) => order.id}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-        />
-      )}
+
+        {filteredOrders.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <View
+              style={[
+                styles.emptyIcon,
+                { backgroundColor: theme.backgroundSecondary },
+              ]}
+            >
+              <Package color={theme.textTertiary} size={48} />
+            </View>
+            {isLoading ? (
+              <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
+                Loading orders...
+              </Text>
+            ) : (
+              <>
+                <Text style={[styles.emptyText, { color: theme.text }]}>
+                  No orders found
+                </Text>
+                <Text
+                  style={[styles.emptySubtext, { color: theme.textSecondary }]}
+                >
+                  Try adjusting your search or filter
+                </Text>
+              </>
+            )}
+          </View>
+        ) : (
+          <View style={[styles.ordersContainer]}>
+            {orders.map((order: Order) => {
+              return renderOrder(order);
+            })}
+          </View>
+        )}
+      </ScrollView>
       {confirmCancelModal && (
         <OrderCancelModal
           visible={confirmCancelModal}
@@ -450,13 +452,12 @@ export default function OrderHistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1, paddingTop: 20 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
     paddingBottom: spacing.md,
   },
   title: {
@@ -532,6 +533,9 @@ const styles = StyleSheet.create({
     fontSize: fontSize.base,
     fontFamily: 'Inter-Regular',
     textAlign: 'center',
+  },
+  ordersContainer: {
+    paddingHorizontal: 20,
   },
   orderCard: {
     borderRadius: borderRadius.xl,

@@ -19,6 +19,7 @@ import { useSettingsStore } from '@/stores/settingsStore';
 import { useAlert } from '@/providers/AlertProvider';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/useTheme';
+import { LinearGradient } from 'expo-linear-gradient';
 
 interface ColorTheme {
   background: string;
@@ -57,7 +58,7 @@ export default function SetupSecurityScreen(): JSX.Element {
   const [biometricType, setBiometricType] = useState<string>('');
   const [isTestingBiometric, setIsTestingBiometric] = useState<boolean>(false);
   const { showAlert } = useAlert();
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
 
   // Check biometric availability on component mount
   useEffect(() => {
@@ -133,11 +134,6 @@ export default function SetupSecurityScreen(): JSX.Element {
 
       if (result.success) {
         setLocalBiometricEnabled(true);
-        showAlert(
-          'Success!',
-          `${biometricType} authentication has been set up successfully.`,
-          'success'
-        );
       } else if (result.error === 'user_cancel') {
         // User cancelled, don't show error
       } else {
@@ -263,10 +259,16 @@ export default function SetupSecurityScreen(): JSX.Element {
     </View>
   );
 
+  const gradientColors = isDark
+    ? ['rgba(15, 23, 42, 1)', 'rgba(33, 42, 54,1)']
+    : ['rgba(250, 250, 250, 1)', 'rgba(226, 232, 240, 1)'];
+
+  const accentGradient = isDark
+    ? ['rgba(244, 208, 63, 1)', 'rgba(245, 158, 11, 1)']
+    : ['rgba(244, 208, 63, 1)', 'rgb(247, 177, 57)'];
+
   return (
-    <SafeAreaView
-      style={[styles.container, { backgroundColor: theme.background }]}
-    >
+    <LinearGradient colors={gradientColors} style={[styles.container]}>
       <View style={styles.header}>
         <TouchableOpacity
           onPress={() => router.back()}
@@ -280,14 +282,9 @@ export default function SetupSecurityScreen(): JSX.Element {
       </View>
 
       <View style={styles.content}>
-        <View
-          style={[
-            styles.iconContainer,
-            { backgroundColor: `${theme.primary}20` },
-          ]}
-        >
-          <Lock color={theme.primary} size={48} />
-        </View>
+        <LinearGradient colors={accentGradient} style={[styles.iconContainer]}>
+          <Lock color={theme.text} size={45} />
+        </LinearGradient>
 
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
           Choose how you'd like to secure your app
@@ -453,14 +450,14 @@ export default function SetupSecurityScreen(): JSX.Element {
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 30,
+    paddingTop: 50,
   },
   header: {
     flexDirection: 'row',
@@ -545,7 +542,8 @@ const styles = StyleSheet.create({
   // Modal styles
   modalOverlay: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
+    paddingTop: 200,
     alignItems: 'center',
   },
   modalContent: {

@@ -70,6 +70,7 @@ export interface Offer {
   tags: string[];
   is_featured: boolean;
   is_available: boolean;
+  isNear: boolean;
   expires_at: string;
   created_at: string;
 }

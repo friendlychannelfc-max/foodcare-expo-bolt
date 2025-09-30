@@ -2,16 +2,52 @@ import { Tabs } from 'expo-router';
 import {
   Home,
   ShoppingCart,
-  Grid3x3,
-  User,
-  History,
-  Mailbox,
-  HandPlatter,
+  Box,
+  BookMarked,
+  Settings,
 } from 'lucide-react-native';
+import { View } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
 
 export default function TabLayout() {
-  const { theme, isDark } = useTheme();
+  const { theme } = useTheme();
+
+  const renderIcon = (
+    Icon: any,
+    focused: boolean,
+    color: string,
+    size: number
+  ) => (
+    <View
+      style={{
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 24,
+        height: 40,
+      }}
+    >
+      <View style={{ position: 'relative' }}>
+        <Icon
+          color={focused ? theme.primary : theme.tabBarInactive}
+          fill={focused ? theme.primary : 'none'}
+          size={size}
+          strokeWidth={focused ? 2.5 : 2}
+        />
+      </View>
+      {focused && (
+        <View
+          style={{
+            position: 'absolute',
+            bottom: -8, // Position dot below the icon without affecting layout
+            width: 4,
+            height: 4,
+            borderRadius: 2,
+            backgroundColor: theme.primary, // Use theme color for dot
+          }}
+        />
+      )}
+    </View>
+  );
 
   return (
     <Tabs
@@ -21,86 +57,47 @@ export default function TabLayout() {
           backgroundColor: theme.tabBarBackground,
           borderTopColor: theme.tabBarBorder,
           height: 80,
-          paddingBottom: 30,
+          paddingBottom: 20,
           paddingTop: 10,
         },
-        tabBarActiveTintColor: theme.tabBarActive,
+        tabBarShowLabel: false,
+        tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.tabBarInactive,
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '500',
-          marginTop: 4,
-        },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color, focused, size }) => (
-            <Home
-              color={color}
-              fill={focused ? `${theme.primary}50` : 'none'}
-              size={size}
-              strokeWidth={2}
-            />
-          ),
+          tabBarIcon: ({ color, focused, size }) =>
+            renderIcon(Home, focused, color, size),
         }}
       />
       <Tabs.Screen
         name="categories"
         options={{
-          title: 'Categories',
-          tabBarIcon: ({ color, focused, size }) => (
-            <HandPlatter
-              color={color}
-              fill={focused ? `${theme.primary}50` : 'none'}
-              size={size}
-              strokeWidth={2}
-            />
-          ),
+          tabBarIcon: ({ color, focused, size }) =>
+            renderIcon(Box, focused, color, size),
         }}
       />
       <Tabs.Screen
         name="cart"
         options={{
-          title: 'Cart',
-          tabBarIcon: ({ color, focused, size }) => (
-            <ShoppingCart
-              color={color}
-              fill={focused ? `${theme.primary}50` : 'none'}
-              size={size}
-              strokeWidth={2}
-            />
-          ),
+          tabBarIcon: ({ color, focused, size }) =>
+            renderIcon(ShoppingCart, focused, color, size),
         }}
       />
       <Tabs.Screen
         name="order_history"
         options={{
-          title: 'History',
-          tabBarIcon: ({ color, focused, size }) => (
-            <Mailbox
-              color={color}
-              fill={focused ? `${theme.primary}50` : 'none'}
-              size={size}
-              strokeWidth={2}
-            />
-          ),
+          tabBarIcon: ({ color, focused, size }) =>
+            renderIcon(BookMarked, focused, color, size),
         }}
       />
       <Tabs.Screen
-        name="profile"
+        name="settings"
         options={{
-          title: 'Profile',
-          tabBarIcon: ({ color, focused, size }) => (
-            <User
-              color={color}
-              fill={focused ? `${theme.primary}50` : 'none'}
-              size={size}
-              strokeWidth={2}
-            />
-          ),
+          tabBarIcon: ({ color, focused, size }) =>
+            renderIcon(Settings, focused, color, size),
         }}
       />
     </Tabs>

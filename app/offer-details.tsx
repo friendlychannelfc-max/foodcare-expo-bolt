@@ -10,7 +10,14 @@ import {
   FlatList,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, Star, Clock, MapPin, Plus } from 'lucide-react-native';
+import {
+  ArrowLeft,
+  Star,
+  Clock,
+  MapPin,
+  Plus,
+  ChefHat,
+} from 'lucide-react-native';
 import { useAppStore } from '@/stores/appStore';
 import { dummyOffers } from '@/data/dummyData';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -126,25 +133,28 @@ export default function OfferDetailsScreen() {
 
           <View style={styles.restaurantInfo}>
             <View style={styles.restaurantMeta}>
-              <Text style={[styles.restaurantName, { color: theme.text }]}>
-                {offer.restaurant.name}
-              </Text>
+              <View style={styles.metaRow}>
+                <ChefHat color={theme.primary} size={16} fill={theme.primary} />
+                <Text style={[styles.restaurantName, { color: theme.text }]}>
+                  {offer.restaurant.name}
+                </Text>
+              </View>
               <View style={styles.metaRow}>
                 <View style={styles.rating}>
-                  <Star color="#FFD700" size={16} fill="#FFD700" />
+                  <Star color={theme.primary} size={16} fill={theme.primary} />
                   <Text style={[styles.ratingText, { color: theme.text }]}>
                     {offer.rating} ({offer.review_count} reviews)
                   </Text>
                 </View>
               </View>
               <View style={styles.metaRow}>
-                <Clock color={theme.textSecondary} size={16} />
+                <Clock color={theme.info} size={16} />
                 <Text
                   style={[styles.deliveryTime, { color: theme.textSecondary }]}
                 >
                   {offer.restaurant.delivery_time}
                 </Text>
-                <MapPin color={theme.textSecondary} size={16} />
+                <MapPin color={theme.error} size={16} />
                 <Text style={[styles.address, { color: theme.textSecondary }]}>
                   {offer.restaurant.address}
                 </Text>
@@ -367,6 +377,7 @@ const styles = StyleSheet.create({
   },
   itemsList: {
     gap: 12,
+    borderRadius: 16,
   },
   itemCard: {
     flexDirection: 'row',

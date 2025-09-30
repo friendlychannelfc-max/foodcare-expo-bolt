@@ -44,7 +44,11 @@ export default function RootLayout() {
           <Stack.Screen name="offer-details" />
           <Stack.Screen name="item-details" />
           <Stack.Screen name="checkout" />
-          <Stack.Screen name="settings" />
+          <Stack.Screen name="appearance" />
+          <Stack.Screen name="help-center" />
+          <Stack.Screen name="personal-info" />
+          <Stack.Screen name="notifications" />
+          <Stack.Screen name="search" />
           <Stack.Screen name="+not-found" />
         </Stack>
       </AlertProvider>

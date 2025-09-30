@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/stores/authStore';
 import { useAlert } from '@/providers/AlertProvider';
 import { useTheme } from '@/hooks/useTheme';
+import { LinearGradient } from 'expo-linear-gradient';
 
 interface Country {
   code: string;
@@ -46,13 +47,12 @@ export default function PhoneLoginScreen(): JSX.Element {
   const [show, setShow] = useState<boolean>(false);
   const { signInWithPhone, isLoading } = useAuthStore();
   const { showAlert } = useAlert();
+  const { theme, isDark } = useTheme();
   const [country, setCountry] = useState<Country>({
     code: '961',
     flag: '🇱🇧',
     name: 'Lebanon',
   });
-
-  const { theme } = useTheme();
 
   // Validate phone number format
   useEffect(() => {
@@ -135,11 +135,19 @@ export default function PhoneLoginScreen(): JSX.Element {
     });
     setShow(false);
   };
+  const gradientColors = isDark
+    ? ['rgba(15, 23, 42, 1)', 'rgba(33, 42, 54,1)']
+    : [
+        'rgba(250, 250, 250, 1)', // #FAFAFA
+        'rgba(226, 232, 240, 1)', // #E2E8F0
+      ];
+
+  const accentGradient = isDark
+    ? ['rgba(244, 208, 63, 1)', 'rgba(245, 158, 11, 1)']
+    : ['rgba(244, 208, 63, 1)', 'rgb(247, 177, 57)'];
 
   return (
-    <SafeAreaView
-      style={[styles.container, { backgroundColor: theme.background }]}
-    >
+    <LinearGradient style={[styles.container]} colors={gradientColors}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardAvoid}
@@ -170,14 +178,12 @@ export default function PhoneLoginScreen(): JSX.Element {
         {/* Content */}
         <View style={styles.content}>
           {/* Icon Container */}
-          <View
-            style={[
-              styles.iconContainer,
-              { backgroundColor: `${theme.primary}15` },
-            ]}
+          <LinearGradient
+            colors={accentGradient}
+            style={[styles.iconContainer]}
           >
-            <Phone color={theme.primary} size={32} />
-          </View>
+            <Phone color={theme.text} size={32} />
+          </LinearGradient>
 
           {/* Main Description */}
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
@@ -267,10 +273,7 @@ export default function PhoneLoginScreen(): JSX.Element {
 
           {/* Security Notice */}
           <View
-            style={[
-              styles.securityNotice,
-              { backgroundColor: theme.primaryLight },
-            ]}
+            style={[styles.securityNotice, { backgroundColor: theme.border }]}
           >
             <Shield color={theme.primary} size={16} />
             <Text style={[styles.securityText, { color: theme.primary }]}>
@@ -375,13 +378,14 @@ export default function PhoneLoginScreen(): JSX.Element {
           pickerButtonOnPress={handleCountrySelect}
         />
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    paddingTop: 40,
   },
   keyboardAvoid: {
     flex: 1,

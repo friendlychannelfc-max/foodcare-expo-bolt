@@ -88,7 +88,9 @@ export default function CartScreen() {
 
   if (cart.length === 0) {
     return (
-      <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <SafeAreaView
+        style={[styles.container, { backgroundColor: theme.background }]}
+      >
         <View style={styles.header}>
           <Text style={[styles.title, { color: theme.text }]}>Cart</Text>
         </View>
@@ -109,7 +111,7 @@ export default function CartScreen() {
             <Text style={styles.browseButtonText}>Browse Offers</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </SafeAreaView>
     );
   }
 
@@ -161,7 +163,7 @@ export default function CartScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 40,
+    paddingTop: 20,
   },
   header: {
     flexDirection: 'row',

@@ -150,10 +150,8 @@ export default function NotificationsScreen() {
         style={[
           styles.notificationCard,
           {
-            backgroundColor: item.isRead
-              ? theme.card
-              : theme.primaryLight + '08',
-            borderColor: item.isRead ? theme.border : theme.primary + '20',
+            backgroundColor: item.isRead ? theme.card : theme.highlight,
+            borderColor: item.isRead ? theme.border : theme.primary,
           },
         ]}
         onPress={() => markAsRead(item.id)}
@@ -234,7 +232,7 @@ export default function NotificationsScreen() {
           ]}
           onPress={() => {
             // Handle notification settings
-            console.log('Settings pressed');
+            router.push('/(tabs)/settings');
           }}
         >
           <Settings color={theme.text} size={20} />
@@ -308,7 +306,7 @@ export default function NotificationsScreen() {
               onPress={markAllAsRead}
             >
               <Check color={theme.primary} size={16} />
-              <Text style={[styles.actionText, { color: theme.primary }]}>
+              <Text style={[styles.actionText, { color: theme.text }]}>
                 Mark all as read
               </Text>
             </TouchableOpacity>

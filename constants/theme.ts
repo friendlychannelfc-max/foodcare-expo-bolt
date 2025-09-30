@@ -111,6 +111,7 @@ export interface ColorTheme {
   highlight: string;
   disabled: string;
 }
+
 export const lightTheme: ColorTheme = {
   // Primary colors - Golden Yellow/Amber (matches the buttons and accents)
   primary: 'rgba(255, 193, 7, 1)', // Sampled from active button/icon: #FFC107
@@ -182,7 +183,7 @@ export const darkTheme: ColorTheme = {
   background: 'rgba(26, 26, 26, 1)',
   backgroundSecondary: 'rgba(35, 35, 35, 1)',
   surface: 'rgba(40, 40, 40, 1)',
-  card: 'rgba(45, 45, 45, 0.7)', // Glassmorphism effect
+  card: 'rgba(45, 45, 45, 1)', // Glassmorphism effect
 
   // Text colors
   text: 'rgba(255, 255, 255, 1)',

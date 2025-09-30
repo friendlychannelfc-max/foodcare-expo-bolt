@@ -22,6 +22,7 @@ import { ArrowLeft, Shield } from 'lucide-react-native';
 import { useAuthStore } from '@/stores/authStore';
 import { useAlert } from '@/providers/AlertProvider';
 import { useTheme } from '@/hooks/useTheme';
+import { LinearGradient } from 'expo-linear-gradient';
 
 interface ColorTheme {
   background: string;
@@ -38,6 +39,7 @@ interface ColorTheme {
 export default function OTPVerificationScreen(): JSX.Element {
   const [otp, setOtp] = useState<string[]>(['', '', '', '', '', '']);
   const [timer, setTimer] = useState<number>(60);
+  const { isDark } = useTheme();
   const [isResending, setIsResending] = useState<boolean>(false);
   const [hasVerified, setHasVerified] = useState<boolean>(false); // Add flag to prevent multiple verifications
   const { verificationId, phoneNumber } = useLocalSearchParams<{
@@ -118,7 +120,6 @@ export default function OTPVerificationScreen(): JSX.Element {
       const isValid = await simulateOtpVerification(otpCode);
 
       if (isValid) {
-        showAlert('Verified!', '', 'success');
         router.push('/auth/setup-security');
       } else {
         // Reset flag on error so user can try again
@@ -196,8 +197,15 @@ export default function OTPVerificationScreen(): JSX.Element {
     [timer, isResending]
   );
 
+  const gradientColors = isDark
+    ? ['rgba(15, 23, 42, 1)', 'rgba(33, 42, 54,1)']
+    : ['rgba(250, 250, 250, 1)', 'rgba(226, 232, 240, 1)'];
+
+  const accentGradient = isDark
+    ? ['rgba(244, 208, 63, 1)', 'rgba(245, 158, 11, 1)']
+    : ['rgba(244, 208, 63, 1)', 'rgb(247, 177, 57)'];
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <LinearGradient colors={gradientColors} style={[styles.container]}>
       <View style={styles.header}>
         <TouchableOpacity
           onPress={() => router.back()}
@@ -212,14 +220,12 @@ export default function OTPVerificationScreen(): JSX.Element {
       </View>
 
       <View style={styles.content}>
-        <View
-          style={[
-            styles.iconContainer,
-            { backgroundColor: `${theme.primary}20` },
-          ]}
+        <LinearGradient
+          colors={accentGradient}
+          style={[styles.iconContainer, ,]}
         >
-          <Shield color={theme.primary} size={48} />
-        </View>
+          <Shield color={theme.text} size={48} />
+        </LinearGradient>
 
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
           Enter the 6-digit code sent to your phone number
@@ -327,7 +333,7 @@ export default function OTPVerificationScreen(): JSX.Element {
           Didn't receive the code? Check your SMS or try resending.
         </Text>
       </View>
-    </View>
+    </LinearGradient>
   );
 }
 

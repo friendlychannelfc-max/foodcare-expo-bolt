@@ -76,6 +76,9 @@ class AuthApiImpl implements AuthApi {
       const user: User = {
         id: Date.now().toString(),
         phone_number: '+1234567890',
+        email: 'demo.user@gmail.com',
+        address: '123 street, beirut',
+        date_of_birth: 'May 5,2002',
         full_name: 'Demo User',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),

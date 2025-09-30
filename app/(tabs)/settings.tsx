@@ -41,8 +41,8 @@ export default function ProfileScreen() {
           icon: User,
           label: 'Personal Information',
           action: () => {
-            // Navigate to personal info screen
-            console.log('Personal Info');
+            // Navigate to general settings
+            router.push('/personal-info');
           },
         },
       ],
@@ -60,7 +60,7 @@ export default function ProfileScreen() {
           label: 'Appearance',
           action: () => {
             // Navigate to general settings
-            router.push('/settings');
+            router.push('/appearance');
           },
         },
       ],
@@ -91,8 +91,8 @@ export default function ProfileScreen() {
           icon: HelpCircle,
           label: 'Help Center',
           action: () => {
-            // Navigate to help center
-            console.log('Help');
+            // Navigate to general settings
+            router.push('/help-center');
           },
         },
       ],
@@ -164,7 +164,7 @@ export default function ProfileScreen() {
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={styles.header}>
-        <Text style={[styles.title, { color: theme.text }]}>Profile</Text>
+        <Text style={[styles.title, { color: theme.text }]}>Settings</Text>
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>

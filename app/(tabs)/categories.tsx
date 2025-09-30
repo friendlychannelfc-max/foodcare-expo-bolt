@@ -185,7 +185,7 @@ export default function CategoriesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 40,
+    paddingTop: 20,
   },
   header: {
     paddingHorizontal: 24,
