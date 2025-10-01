@@ -1,6 +1,5 @@
 import { CartItem, Category, Offer, Restaurant } from '@/types/appTypes';
 import { categoriesApi, itemsApi } from '@/api';
-import { useAlert } from '@/providers/AlertProvider';
 import { create } from 'zustand';
 
 interface AppState {

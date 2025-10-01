@@ -11,14 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import {
-  ArrowLeft,
-  Search,
-  X,
-  Clock,
-  TrendingUp,
-  Star,
-} from 'lucide-react-native';
+import { ArrowLeft, Search, X, Clock, Star } from 'lucide-react-native';
 import { useTheme } from '@/hooks/useTheme';
 import { useAppStore } from '@/stores/appStore';
 import { spacing, borderRadius, fontSize, shadows } from '@/constants/theme';
@@ -34,13 +27,7 @@ export default function SearchScreen() {
     'Sushi',
     'Burgers',
     'Pasta',
-  ]);
-  const [trendingSearches] = useState<string[]>([
-    'Vegan options',
-    'Late night delivery',
-    'Chinese food',
-    'Healthy meals',
-    'Desserts',
+    'Donuts',
   ]);
 
   const performSearch = useCallback(
@@ -269,37 +256,6 @@ export default function SearchScreen() {
               </View>
             </View>
           )}
-
-          {/* Trending Searches */}
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <View style={styles.sectionTitleContainer}>
-                <TrendingUp color={theme.primary} size={18} />
-                <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                  Trending Searches
-                </Text>
-              </View>
-            </View>
-            <View style={styles.chipContainer}>
-              {trendingSearches.map((query, index) => (
-                <TouchableOpacity
-                  key={index}
-                  style={[
-                    styles.trendingChip,
-                    {
-                      backgroundColor: theme.primaryLight + '20',
-                      borderColor: theme.primary + '30',
-                    },
-                  ]}
-                  onPress={() => handleRecentSearch(query)}
-                >
-                  <Text style={[styles.chipText, { color: theme.primary }]}>
-                    {query}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
         </View>
       ) : (
         <View style={styles.resultsContainer}>
@@ -417,12 +373,6 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.full,
     borderWidth: 1,
     gap: spacing.sm,
-  },
-  trendingChip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.full,
-    borderWidth: 1,
   },
   chipText: {
     fontSize: fontSize.sm,

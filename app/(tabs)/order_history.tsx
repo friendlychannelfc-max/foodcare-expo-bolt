@@ -5,8 +5,8 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  FlatList,
   TextInput,
+  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useOrderStore } from '@/stores/orderStore';
@@ -28,12 +28,17 @@ import { CartItem, Order } from '@/types/appTypes';
 import { spacing, borderRadius, fontSize, shadows } from '@/constants/theme';
 import OrderCancelModal from '@/components/OrderCancelModal';
 import { formatDateTime } from '@/utils/formatters';
+import { MotiView } from 'moti';
+import { Skeleton } from 'moti/skeleton';
 
 export default function OrderHistoryScreen() {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const [confirmCancelModal, setConfirmCancelModal] = useState(false);
+  const { width: SCREEN_WIDTH } = Dimensions.get('window');
+  const colorMode = isDark ? 'dark' : 'light';
+  const HERO_CARD_WIDTH = SCREEN_WIDTH - 40;
   const [selectedOrder, setSelectedOrder] = useState<Order | null>();
-  const { orders, removeOrder, clearOrders, isLoading, fetchOrders } =
+  const { orders, removeOrder, clearOrders, fetchOrders, isLoading } =
     useOrderStore();
   const { showAlert } = useAlert();
 
@@ -82,6 +87,22 @@ export default function OrderHistoryScreen() {
     setConfirmCancelModal(false);
     setSelectedOrder(null);
   }
+  const HeroSkeleton = () => (
+    <MotiView style={styles.heroSkeletonContainer}>
+      <Skeleton
+        colorMode={colorMode}
+        radius={24}
+        height={200}
+        width={HERO_CARD_WIDTH}
+      />
+      <Skeleton
+        colorMode={colorMode}
+        radius={24}
+        height={200}
+        width={HERO_CARD_WIDTH}
+      />
+    </MotiView>
+  );
 
   const renderOrder = (order: Order) => (
     <View
@@ -321,6 +342,31 @@ export default function OrderHistoryScreen() {
     </View>
   );
 
+  if (isLoading) {
+    return (
+      <SafeAreaView
+        style={[
+          styles.container,
+          {
+            backgroundColor: theme.background,
+            padding: 30,
+            alignItems: 'center',
+          },
+        ]}
+      >
+        <Text
+          style={[
+            styles.title,
+            { color: theme.text, width: '100%', marginBottom: 40 },
+          ]}
+        >
+          Order History
+        </Text>
+        {HeroSkeleton()}
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView
       style={[styles.container, { backgroundColor: theme.background }]}
@@ -489,6 +535,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     gap: spacing.sm,
     marginBottom: spacing.sm,
+  },
+  heroSkeletonContainer: {
+    paddingHorizontal: spacing.lg,
+    marginBottom: spacing.lg,
+    gap: 60,
+    alignItems: 'center',
   },
   searchInput: {
     flex: 1,

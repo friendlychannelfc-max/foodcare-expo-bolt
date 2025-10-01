@@ -1,4 +1,11 @@
-import React, { JSX, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  JSX,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useCallback,
+} from 'react';
 import {
   View,
   Text,
@@ -20,31 +27,31 @@ import {
   TrendingUp,
   ChefHat,
   Sparkles,
-  User,
-  Route,
   MapPinned,
   MapPinHouse,
   TextSelect,
+  User,
 } from 'lucide-react-native';
 import { useAppStore } from '@/stores/appStore';
 import { useTheme } from '@/hooks/useTheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { spacing, borderRadius, fontSize, shadows } from '@/constants/theme';
+import { spacing, borderRadius, fontSize } from '@/constants/theme';
 import { FilterOptions, Offer } from '@/types/appTypes';
 import FilterModal from '@/components/HomeScreenFilter';
+import { MotiView } from 'moti';
+import { Skeleton } from 'moti/skeleton';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const HERO_CARD_WIDTH = SCREEN_WIDTH - 40;
+
+const Spacer = ({ height = 16, width = 0 }) => (
+  <View style={{ height, width }} />
+);
 
 export default function HomeScreen(): JSX.Element {
-  const { theme } = useTheme();
-  const {
-    offers,
-    categories,
-    isLoading,
-    error,
-    fetchCategories,
-    fetchOffers,
-    refreshData,
-  } = useAppStore();
+  const { theme, isDark } = useTheme();
+  const { offers, categories, isLoading, refreshData } = useAppStore();
 
   const [refreshing, setRefreshing] = useState(false);
   const [filterVisible, setFilterVisible] = useState(false);
@@ -52,6 +59,10 @@ export default function HomeScreen(): JSX.Element {
     null
   );
   const [filteredOffers, setFilteredOffers] = useState(offers);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const flatListRef = useRef(null);
+
+  const colorMode = isDark ? 'dark' : 'light';
 
   useEffect(() => {
     refreshData();
@@ -61,77 +72,75 @@ export default function HomeScreen(): JSX.Element {
     setFilteredOffers(offers);
   }, [offers]);
 
-  const onRefresh = async () => {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await refreshData();
     setRefreshing(false);
-  };
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const flatListRef = useRef(null);
+  }, [refreshData]);
 
   const featuredOffers = useMemo(
     () => offers.filter((offer) => offer.is_featured),
     [offers]
   );
 
-  const autoRotate = () => {
-    const nextIndex = (currentIndex + 1) % featuredOffers.length;
-
-    if (nextIndex >= 0 && nextIndex < featuredOffers.length) {
-      const nextItemOffset = (Dimensions.get('window').width + 10) * nextIndex;
-      flatListRef?.current?.scrollToOffset({
-        animated: true,
-        offset: nextItemOffset,
-      });
-      setCurrentIndex(nextIndex);
-    } else {
-      setCurrentIndex(0);
-    }
-  };
+  const nearYouOffers = useMemo(
+    () => filteredOffers.filter((offer) => offer.isNear),
+    [filteredOffers]
+  );
 
   useEffect(() => {
-    const interval = setInterval(autoRotate, 4000);
-
-    return () => clearInterval(interval);
-  }, [currentIndex]);
-
-  const handleFilterApply = (filters: FilterOptions) => {
-    setActiveFilters(filters);
-    // Apply filters to offers
-    let filtered = [...offers];
-
-    // Filter by price range
-    if (filters.priceRange.length > 0) {
-      filtered = filtered.filter((offer: Offer) => {
-        const price = offer.discounted_price;
-        return filters.priceRange.some((range) => {
-          if (range === '$') return price < 10;
-          if (range === '$$') return price >= 10 && price < 20;
-          if (range === '$$$') return price >= 20 && price < 30;
-          if (range === '$$$$') return price >= 30;
-          return false;
+    if (!isLoading && featuredOffers.length > 0) {
+      const interval = setInterval(() => {
+        setCurrentIndex((prevIndex) => {
+          const nextIndex = (prevIndex + 1) % featuredOffers.length;
+          flatListRef?.current?.scrollToOffset({
+            animated: true,
+            offset: (HERO_CARD_WIDTH + 20) * nextIndex,
+          });
+          return nextIndex;
         });
-      });
-    }
+      }, 4000);
 
-    // Filter by rating
-    if (filters.rating) {
-      filtered = filtered.filter(
-        (offer: Offer) => offer.rating >= filters.rating!
-      );
+      return () => clearInterval(interval);
     }
+  }, [featuredOffers.length, isLoading]);
 
-    // Sort
-    if (filters.sortBy === 'rating') {
-      filtered.sort((a, b) => b.rating - a.rating);
-    } else if (filters.sortBy === 'price_low') {
-      filtered.sort((a, b) => a.discounted_price - b.discounted_price);
-    } else if (filters.sortBy === 'price_high') {
-      filtered.sort((a, b) => b.discounted_price - a.discounted_price);
-    }
+  const handleFilterApply = useCallback(
+    (filters: FilterOptions) => {
+      setActiveFilters(filters);
+      let filtered = [...offers];
 
-    setFilteredOffers(filtered);
-  };
+      if (filters.priceRange.length > 0) {
+        filtered = filtered.filter((offer: Offer) => {
+          const price = offer.discounted_price;
+          return filters.priceRange.some((range) => {
+            if (range === '$') return price < 10;
+            if (range === '$$') return price >= 10 && price < 20;
+            if (range === '$$$') return price >= 20 && price < 30;
+            if (range === '$$$$') return price >= 30;
+            return false;
+          });
+        });
+      }
+
+      if (filters.rating) {
+        filtered = filtered.filter(
+          (offer: Offer) => offer.rating >= filters.rating!
+        );
+      }
+
+      if (filters.sortBy === 'rating') {
+        filtered.sort((a, b) => b.rating - a.rating);
+      } else if (filters.sortBy === 'price_low') {
+        filtered.sort((a, b) => a.discounted_price - b.discounted_price);
+      } else if (filters.sortBy === 'price_high') {
+        filtered.sort((a, b) => b.discounted_price - a.discounted_price);
+      }
+
+      setFilteredOffers(filtered);
+    },
+    [offers]
+  );
 
   const hasActiveFilters =
     activeFilters &&
@@ -141,241 +150,435 @@ export default function HomeScreen(): JSX.Element {
       activeFilters.sortBy !== 'recommended' ||
       activeFilters.cuisine.length > 0);
 
-  const renderFeaturedHero = ({ item }: { item: Offer }) => (
-    <TouchableOpacity
-      style={[
-        styles.heroCard,
-        {
-          backgroundColor: theme.card,
-          borderColor: theme.border,
-          shadowColor: theme.shadow,
-        },
-      ]}
-      onPress={() => router.push(`/offer-details?id=${item.id}`)}
-      activeOpacity={0.9}
-    >
-      <ImageBackground
-        source={item.image_url}
-        style={styles.heroBackground}
-        imageStyle={styles.heroBackgroundImage}
+  const renderFeaturedHero = useCallback(
+    ({ item }: { item: Offer }) => (
+      <TouchableOpacity
+        style={[
+          styles.heroCard,
+          {
+            backgroundColor: theme.card,
+            borderColor: theme.border,
+            shadowColor: theme.shadow,
+          },
+        ]}
+        onPress={() => router.push(`/offer-details?id=${item.id}`)}
+        activeOpacity={0.9}
       >
-        <LinearGradient
-          colors={['rgba(0,0,0,0.1)', 'rgba(0,0,0,0.6)', 'rgba(0,0,0,0.9)']}
-          style={styles.heroGradient}
+        <ImageBackground
+          source={item.image_url}
+          style={styles.heroBackground}
+          imageStyle={styles.heroBackgroundImage}
+          resizeMode="cover"
         >
-          <Text
-            style={[styles.heroTitle, { color: theme.primary }]}
-            numberOfLines={1}
+          <LinearGradient
+            colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.5)', 'rgba(0,0,0,0.85)']}
+            style={styles.heroGradient}
           >
-            {item.title}
-          </Text>
+            <View style={styles.heroDiscountBadge}>
+              <Text style={styles.heroDiscountText}>
+                -{item.discount_percentage}%
+              </Text>
+            </View>
+            <Text
+              style={[styles.heroTitle, { color: '#fff' }]}
+              numberOfLines={2}
+            >
+              {item.title}
+            </Text>
 
-          <View style={styles.heroInfo}>
-            <View style={styles.heroInfoItem}>
+            <View style={styles.heroInfo}>
+              <View style={styles.heroInfoItem}>
+                <ChefHat color="#fff" size={18} />
+                <Text
+                  style={[styles.heroInfoText, { color: '#fff' }]}
+                  numberOfLines={1}
+                >
+                  {item.restaurant.name}
+                </Text>
+              </View>
+
+              <View style={styles.heroInfoItem}>
+                <Star color="#FFD700" size={18} fill="#FFD700" />
+                <Text style={[styles.heroInfoText, { color: '#fff' }]}>
+                  {item.rating.toFixed(1)}
+                </Text>
+              </View>
+            </View>
+          </LinearGradient>
+        </ImageBackground>
+      </TouchableOpacity>
+    ),
+    [theme]
+  );
+
+  const renderCategoryChip = useCallback(
+    ({ item }: { item: any }) => (
+      <TouchableOpacity
+        style={[
+          styles.categoryChip,
+          {
+            backgroundColor: theme.card,
+            borderColor: theme.border,
+          },
+        ]}
+        activeOpacity={0.7}
+        onPress={() => router.push(`/(tabs)/categories?categoryId=${item.id}`)}
+      >
+        <View style={styles.categoryChipContent}>
+          <Image
+            source={item.image_url}
+            style={styles.categoryImage}
+            resizeMode="cover"
+          />
+          <Text style={[styles.categoryChipText, { color: theme.text }]}>
+            {item.name}
+          </Text>
+        </View>
+      </TouchableOpacity>
+    ),
+    [theme]
+  );
+
+  const renderNearYouCard = useCallback(
+    ({ item: offer }: { item: Offer }) => (
+      <TouchableOpacity
+        style={[
+          styles.nearyouCard,
+          {
+            borderColor: theme.border,
+            backgroundColor: theme.card,
+            shadowColor: theme.shadow,
+          },
+        ]}
+        activeOpacity={0.85}
+        onPress={() => router.push(`/offer-details?id=${offer.id}`)}
+      >
+        <Image
+          source={offer.image_url}
+          style={styles.nearyouImage}
+          resizeMode="cover"
+        />
+        <LinearGradient
+          colors={['transparent', 'rgba(50, 49, 49, 0.2)']}
+          style={styles.nearyouGradient}
+        >
+          <View style={styles.nearyouBadge}>
+            <Text style={styles.nearyouBadgeText}>
+              -{offer.discount_percentage}%
+            </Text>
+          </View>
+        </LinearGradient>
+
+        <View style={styles.nearyouContent}>
+          <View style={styles.nearyouHeader}>
+            <Text
+              style={[styles.nearyouTitle, { color: theme.text }]}
+              numberOfLines={1}
+            >
+              {offer.title}
+            </Text>
+            <View
+              style={[
+                styles.ratingPill,
+                { backgroundColor: theme.warning + '20' },
+              ]}
+            >
+              <Star fill={theme.text} color={theme.warning} size={14} />
+              <Text style={[styles.ratingPillText, { color: theme.text }]}>
+                {offer.rating.toFixed(1)}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.nearyouDetails}>
+            <View style={styles.nearyouDetailItem}>
               <ChefHat color={theme.primary} size={16} />
               <Text
-                style={[styles.heroInfoText, { color: theme.primary }]}
+                style={[
+                  styles.nearyouDetailText,
+                  { color: theme.textSecondary },
+                ]}
                 numberOfLines={1}
               >
-                {item.restaurant.name}
+                {offer.restaurant.name}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.nearyouFooter}>
+            <View style={styles.priceRow}>
+              <Text
+                style={[styles.originalPrice, { color: theme.textSecondary }]}
+              >
+                ${offer.original_price}
+              </Text>
+              <Text style={[styles.discountedPrice, { color: theme.success }]}>
+                ${offer.discounted_price}
+              </Text>
+            </View>
+          </View>
+        </View>
+      </TouchableOpacity>
+    ),
+    [theme]
+  );
+
+  const renderOfferCard = useCallback(
+    ({ item: offer }: { item: Offer }) => (
+      <TouchableOpacity
+        style={[
+          styles.offerCard,
+          {
+            backgroundColor: offer.is_featured
+              ? 'rgb(230, 179, 14,0.5)'
+              : theme.card,
+            borderColor: theme.border,
+            shadowColor: theme.shadow,
+          },
+        ]}
+        onPress={() => router.push(`/offer-details?id=${offer.id}`)}
+        activeOpacity={0.85}
+      >
+        <LinearGradient
+          colors={
+            offer.is_featured
+              ? ['#FFD700', '#FFA500']
+              : [theme.card, theme.card]
+          } // gold gradient
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ borderRadius: 20 }}
+        >
+          <View style={styles.imageContainer}>
+            <Image
+              source={offer.image_url}
+              style={[
+                styles.offerImage,
+                {
+                  borderColor: theme.inputBorder,
+                  backgroundColor: theme.card,
+                },
+              ]}
+              resizeMode="cover"
+            />
+            <View
+              style={[styles.offerImageBadge, { backgroundColor: theme.error }]}
+            >
+              <Text style={styles.offerImageBadgeText}>
+                -{offer.discount_percentage}%
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.offerCardContent}>
+            <View style={styles.offerHeader}>
+              <Text
+                style={[styles.offerTitle, { color: theme.text }]}
+                numberOfLines={2}
+              >
+                {offer.title}
               </Text>
             </View>
 
-            <View style={styles.heroInfoItem}>
-              <Star color={theme.primary} size={16} fill={theme.primary} />
-              <Text style={[styles.heroInfoText, { color: theme.primary }]}>
-                {item.restaurant.cuisine_type}
-              </Text>
+            <View style={styles.metaRow}>
+              <View style={styles.metaItem}>
+                <ChefHat
+                  color={offer.is_featured ? theme.text : theme.primary}
+                  size={14}
+                />
+                <Text
+                  style={[
+                    styles.restaurantText,
+                    {
+                      color: offer.is_featured
+                        ? theme.text
+                        : theme.textSecondary,
+                    },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {offer.restaurant.name}
+                </Text>
+              </View>
+              <View style={styles.metaItem}>
+                <User
+                  color={offer.is_featured ? theme.text : theme.primary}
+                  size={14}
+                />
+                <Text
+                  style={[
+                    styles.restaurantText,
+                    {
+                      color: offer.is_featured
+                        ? theme.text
+                        : theme.textSecondary,
+                    },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {offer.review_count} reviews
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.offerFooter}>
+              <View>
+                <Text
+                  style={[
+                    styles.originalPrice,
+                    {
+                      color: offer.is_featured
+                        ? theme.text
+                        : theme.textSecondary,
+                    },
+                  ]}
+                >
+                  ${offer.original_price.toFixed(2)}
+                </Text>
+                <Text
+                  style={[styles.discountedPrice, { color: theme.success }]}
+                >
+                  ${offer.discounted_price.toFixed(2)}
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.ratingContainer,
+                  { backgroundColor: theme.warning + '20' },
+                ]}
+              >
+                <Star fill={theme.text} color={theme.warning} size={12} />
+                <Text style={[styles.ratingText, { color: theme.text }]}>
+                  {offer.rating.toFixed(1)}
+                </Text>
+              </View>
             </View>
           </View>
         </LinearGradient>
-      </ImageBackground>
-    </TouchableOpacity>
+      </TouchableOpacity>
+    ),
+    [theme]
   );
 
-  const renderCategoryChip = ({ item }: { item: any }) => (
-    <TouchableOpacity
-      style={[
-        styles.categoryChip,
-        { backgroundColor: theme.card, borderColor: theme.border },
-        item.name === 'Pizza' && {
-          backgroundColor: theme.primary,
-          borderColor: theme.primary,
-        },
-      ]}
-      activeOpacity={0.7}
-      onPress={() => router.push(`/(tabs)/categories?category=${item.id}`)}
-    >
-      <View style={styles.categoryChipContent}>
-        <Image
-          source={item.image_url}
-          style={styles.categoryImage}
-          resizeMode="cover"
-        />
-        <Text
-          style={[
-            styles.categoryChipText,
-            { color: theme.text },
-            item.name === 'Dinner' && { color: theme.background },
-          ]}
-        >
-          {item.name}
-        </Text>
-      </View>
-    </TouchableOpacity>
-  );
+  const keyExtractor = useCallback((item: any) => item.id, []);
 
-  const renderNearYouCard = ({ item: offer }: { item: Offer }) => (
-    <TouchableOpacity
-      style={[
-        styles.nearyouCard,
-        {
-          borderColor: theme.border,
-          backgroundColor: theme.card,
-          shadowColor: theme.shadow,
-        },
-      ]}
-      activeOpacity={0.85}
-    >
-      <Image
-        source={offer.image_url}
-        style={styles.nearyouImage}
-        resizeMode="cover"
+  // Skeleton Components
+  const HeroSkeleton = () => (
+    <MotiView style={styles.heroSkeletonContainer}>
+      <Skeleton
+        colorMode={colorMode}
+        radius={24}
+        height={200}
+        width={HERO_CARD_WIDTH}
       />
-
-      <View style={styles.nearyouContent}>
-        <View style={styles.nearyouHeader}>
-          <Text
-            style={[styles.nearyouTitle, { color: theme.text }]}
-            numberOfLines={1}
-          >
-            {offer.title}
-          </Text>
-          <Text
-            style={[styles.discountBadge, { backgroundColor: theme.success }]}
-          >
-            -{offer.discount_percentage}%
-          </Text>
-        </View>
-
-        <View style={styles.nearyouDetails}>
-          <View style={styles.nearyouDetailItem}>
-            <ChefHat color={theme.primary} size={20} />
-            <Text
-              style={[styles.nearyouDetailText, { color: theme.textSecondary }]}
-            >
-              {offer.restaurant.name}
-            </Text>
-          </View>
-          <View style={styles.nearyouDetailItem}>
-            <Route color={theme.primary} size={20} />
-            <Text
-              style={[styles.nearyouDetailText, { color: theme.textSecondary }]}
-            >
-              {offer.restaurant.address}
-            </Text>
-          </View>
-          <View style={styles.nearyouDetailItem}>
-            <TextSelect color={theme.primary} size={20} />
-            <Text
-              style={[styles.nearyouDetailText, { color: theme.textSecondary }]}
-            >
-              {offer.description}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.nearyouFooter}>
-          <View>
-            <Text
-              style={[styles.originalPrice, { color: theme.textSecondary }]}
-            >
-              ${offer.original_price}
-            </Text>
-            <Text style={[styles.discountedPrice, { color: theme.success }]}>
-              ${offer.discounted_price}
-            </Text>
-          </View>
-
-          <View
-            style={[styles.ratingContainer, { backgroundColor: theme.border }]}
-          >
-            <Star fill={theme.warning} strokeWidth={1} width={14} height={14} />
-            <Text style={[styles.ratingText, { color: theme.text }]}>
-              {offer.rating.toFixed(1)}
-            </Text>
-          </View>
-        </View>
-      </View>
-    </TouchableOpacity>
+    </MotiView>
   );
 
-  const renderOfferCard = ({ item: offer }: { item: Offer }) => (
-    <TouchableOpacity
-      style={[
-        styles.offerCard,
-        {
-          backgroundColor: theme.card,
-          borderColor: theme.border,
-          shadowColor: theme.shadow,
-        },
-      ]}
-      onPress={() => router.push(`/offer-details?id=${offer.id}`)}
-      activeOpacity={0.85}
+  const CategoriesSkeleton = () => (
+    <View style={styles.categorySkeletonContainer}>
+      <Skeleton colorMode={colorMode} radius={20} height={56} width={130} />
+      <Skeleton colorMode={colorMode} radius={20} height={56} width={140} />
+    </View>
+  );
+
+  const NearYouSkeleton = () => (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.nearYouSkeletonContainer}
     >
-      <View style={styles.imageContainer}>
-        <Image
-          source={offer.image_url}
-          style={[
-            styles.offerImage,
-            {
-              borderColor: theme.inputBorder,
-              backgroundColor: theme.card,
-            },
-          ]}
-          resizeMode="cover"
-        />
-      </View>
-
-      <View style={styles.offerCardContent}>
-        <View style={styles.offerHeader}>
-          <Text
-            style={[styles.offerTitle, { color: theme.text }]}
-            numberOfLines={1}
+      <View>
+        <Skeleton colorMode={colorMode} radius={16} height={160} width={280} />
+        <Spacer height={12} />
+        <View style={{ paddingHorizontal: 12 }}>
+          <Skeleton colorMode={colorMode} width={200} height={20} />
+          <Spacer height={8} />
+          <Skeleton colorMode={colorMode} width={150} height={16} />
+          <Spacer height={8} />
+          <Skeleton colorMode={colorMode} width={180} height={16} />
+          <Spacer height={12} />
+          <View
+            style={{ flexDirection: 'row', justifyContent: 'space-between' }}
           >
-            {offer.title}
-          </Text>
-        </View>
-        <View style={styles.ratingContainer}>
-          <Star color={theme.primary} size={12} fill={theme.primary} />
-          <Text style={[styles.ratingText, { color: theme.primary }]}>
-            {offer.rating} |{' '}
-            <User color={theme.primary} size={12} fill={theme.primary} />{' '}
-            {offer.review_count}
-          </Text>
-        </View>
-
-        <View style={styles.metaItem}>
-          <ChefHat color={theme.primary} size={12} fill={theme.primary} />
-          <Text style={[styles.restaurantText, { color: theme.textSecondary }]}>
-            {offer.restaurant.name}
-          </Text>
-        </View>
-
-        <View style={styles.offerFooter}>
-          <View style={styles.priceContainer}>
-            <Text
-              style={[styles.originalPrice, { color: theme.textSecondary }]}
-            >
-              ${offer.original_price.toFixed(2)}
-            </Text>
-            <Text style={[styles.discountedPrice, { color: theme.text }]}>
-              ${offer.discounted_price.toFixed(2)}
-            </Text>
+            <Skeleton colorMode={colorMode} width={80} height={20} />
+            <Skeleton
+              colorMode={colorMode}
+              width={50}
+              height={24}
+              radius={12}
+            />
           </View>
         </View>
       </View>
-    </TouchableOpacity>
+      <Spacer width={16} />
+      <View>
+        <Skeleton colorMode={colorMode} radius={16} height={160} width={280} />
+        <Spacer height={12} />
+        <View style={{ paddingHorizontal: 12 }}>
+          <Skeleton colorMode={colorMode} width={200} height={20} />
+          <Spacer height={8} />
+          <Skeleton colorMode={colorMode} width={150} height={16} />
+          <Spacer height={8} />
+          <Skeleton colorMode={colorMode} width={180} height={16} />
+          <Spacer height={12} />
+          <View
+            style={{ flexDirection: 'row', justifyContent: 'space-between' }}
+          >
+            <Skeleton colorMode={colorMode} width={80} height={20} />
+            <Skeleton
+              colorMode={colorMode}
+              width={50}
+              height={24}
+              radius={12}
+            />
+          </View>
+        </View>
+      </View>
+    </ScrollView>
+  );
+
+  const OfferCardSkeleton = () => (
+    <View>
+      <View style={{ alignItems: 'center', marginBottom: 16 }}>
+        <Skeleton
+          colorMode={colorMode}
+          radius="round"
+          height={130}
+          width={130}
+        />
+      </View>
+      <Skeleton colorMode={colorMode} width="80%" height={18} />
+      <Spacer height={8} />
+      <Skeleton colorMode={colorMode} width="60%" height={14} />
+      <Spacer height={12} />
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
+        <Skeleton colorMode={colorMode} width={60} height={20} />
+        <Skeleton colorMode={colorMode} width={50} height={24} radius={12} />
+      </View>
+    </View>
+  );
+
+  const OfferGridSkeleton = () => (
+    <View style={styles.offerGrid}>
+      <View style={styles.offerGridItem}>
+        <OfferCardSkeleton />
+      </View>
+      <View style={styles.offerGridItem}>
+        <OfferCardSkeleton />
+      </View>
+      <View style={styles.offerGridItem}>
+        <OfferCardSkeleton />
+      </View>
+      <View style={styles.offerGridItem}>
+        <OfferCardSkeleton />
+      </View>
+    </View>
   );
 
   return (
@@ -383,15 +586,20 @@ export default function HomeScreen(): JSX.Element {
       style={[styles.container, { backgroundColor: theme.background }]}
     >
       <LinearGradient
-        style={styles.scrollView}
+        style={styles.mainGradient}
         colors={[theme.background, theme.backgroundSecondary]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
       >
         <View style={styles.header}>
           <View style={styles.headerLeft}>
-            <View style={styles.avatarContainer}>
-              <MapPinned color={theme.primary} size={35} />
+            <View
+              style={[
+                styles.avatarContainer,
+                { backgroundColor: theme.border },
+              ]}
+            >
+              <MapPinned color={theme.primary} size={28} />
             </View>
             <View>
               <Text style={[styles.greeting, { color: theme.text }]}>
@@ -423,11 +631,9 @@ export default function HomeScreen(): JSX.Element {
             style={[
               styles.searchBar,
               {
-                backgroundColor: theme.background,
-                opacity: 0.4,
+                backgroundColor: theme.card,
                 borderColor: theme.border,
               },
-              shadows.sm,
             ]}
             onPress={() => router.push('/search')}
             activeOpacity={0.7}
@@ -446,12 +652,11 @@ export default function HomeScreen(): JSX.Element {
                 backgroundColor: hasActiveFilters ? theme.primary : theme.card,
                 borderColor: hasActiveFilters ? theme.primary : theme.border,
               },
-              shadows.sm,
             ]}
             onPress={() => setFilterVisible(true)}
           >
             <Filter
-              color={hasActiveFilters ? theme.text : theme.textSecondary}
+              color={hasActiveFilters ? '#fff' : theme.textSecondary}
               size={20}
             />
           </TouchableOpacity>
@@ -469,39 +674,57 @@ export default function HomeScreen(): JSX.Element {
             />
           }
         >
-          <FlatList
-            data={categories}
-            renderItem={renderCategoryChip}
-            keyExtractor={(item) => item.id}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.categoryChipsList}
-          />
+          {/* Featured Offers Section */}
           <View style={styles.sectionHeader}>
             <View style={styles.sectionTitleContainer}>
-              <Sparkles color={theme.primary} />
+              <Sparkles color={theme.primary} size={24} />
               <Text style={[styles.sectionTitle, { color: theme.text }]}>
                 Featured Offers
               </Text>
             </View>
           </View>
-          <FlatList
-            ref={flatListRef}
-            data={featuredOffers}
-            keyExtractor={(item) => item.id}
-            renderItem={renderFeaturedHero}
-            contentContainerStyle={styles.featuredOffersList}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            pagingEnabled={true}
-            snapToInterval={Dimensions.get('window').width}
-            decelerationRate="fast"
-          />
 
+          {isLoading ? (
+            <HeroSkeleton />
+          ) : (
+            <FlatList
+              ref={flatListRef}
+              data={featuredOffers}
+              keyExtractor={keyExtractor}
+              renderItem={renderFeaturedHero}
+              contentContainerStyle={styles.featuredOffersList}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              pagingEnabled
+              snapToInterval={HERO_CARD_WIDTH + 20}
+              decelerationRate="fast"
+              getItemLayout={(data, index) => ({
+                length: HERO_CARD_WIDTH + 20,
+                offset: (HERO_CARD_WIDTH + 20) * index,
+                index,
+              })}
+            />
+          )}
+
+          {/* Categories Section */}
+          {isLoading ? (
+            <CategoriesSkeleton />
+          ) : (
+            <FlatList
+              data={categories}
+              renderItem={renderCategoryChip}
+              keyExtractor={keyExtractor}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.categoryChipsList}
+            />
+          )}
+
+          {/* Popular Near You Section */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionTitleContainer}>
-                <MapPinHouse color={theme.primary} />
+                <MapPinHouse color={theme.primary} size={24} />
                 <Text style={[styles.sectionTitle, { color: theme.text }]}>
                   Popular Near You
                 </Text>
@@ -509,28 +732,31 @@ export default function HomeScreen(): JSX.Element {
               <TouchableOpacity
                 onPress={() => router.push('/(tabs)/categories')}
               >
-                <Text
-                  style={[styles.seeAllText, { color: theme.textSecondary }]}
-                >
-                  See All
+                <Text style={[styles.seeAllText, { color: theme.primary }]}>
+                  See All →
                 </Text>
               </TouchableOpacity>
             </View>
 
-            <FlatList
-              data={filteredOffers.filter((offer) => offer.isNear)}
-              keyExtractor={(item) => item.id}
-              renderItem={renderNearYouCard}
-              contentContainerStyle={styles.nearYouOffersList}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-            />
+            {isLoading ? (
+              <NearYouSkeleton />
+            ) : (
+              <FlatList
+                data={nearYouOffers}
+                keyExtractor={keyExtractor}
+                renderItem={renderNearYouCard}
+                contentContainerStyle={styles.nearYouOffersList}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+              />
+            )}
           </View>
 
+          {/* Latest Offers Section */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionTitleContainer}>
-                <TrendingUp color={theme.primary} />
+                <TrendingUp color={theme.primary} size={24} />
                 <Text style={[styles.sectionTitle, { color: theme.text }]}>
                   Latest Offers
                 </Text>
@@ -538,21 +764,27 @@ export default function HomeScreen(): JSX.Element {
               <TouchableOpacity
                 onPress={() => router.push('/(tabs)/categories')}
               >
-                <Text
-                  style={[styles.seeAllText, { color: theme.textSecondary }]}
-                >
-                  See All
+                <Text style={[styles.seeAllText, { color: theme.primary }]}>
+                  See All →
                 </Text>
               </TouchableOpacity>
             </View>
 
-            <View style={styles.offerGrid}>
-              {filteredOffers.map((offer: Offer) => (
-                <View key={offer.id} style={styles.offerGridItem}>
-                  {renderOfferCard({ item: offer })}
-                </View>
-              ))}
-            </View>
+            {isLoading ? (
+              <OfferGridSkeleton />
+            ) : (
+              <View style={styles.offerGrid}>
+                {filteredOffers
+                  .sort(
+                    (a, b) => (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0)
+                  )
+                  .map((offer: Offer) => (
+                    <View key={offer.id} style={styles.offerGridItem}>
+                      {renderOfferCard({ item: offer })}
+                    </View>
+                  ))}
+              </View>
+            )}
           </View>
         </ScrollView>
       </LinearGradient>
@@ -569,77 +801,65 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  mainGradient: {
+    flex: 1,
+  },
   scrollView: {
     flex: 1,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    position: 'fixed',
-    top: 0,
-    right: 0,
-    left: 0,
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
+    paddingTop: spacing.md,
     paddingBottom: spacing.lg,
   },
   headerButton: {
     width: 50,
     height: 50,
-    borderRadius: borderRadius.lg,
+    borderRadius: borderRadius.xl,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    position: 'relative',
   },
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   avatarContainer: {
     width: 48,
     height: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  avatar: {
-    width: '100%',
-    height: '100%',
+    borderRadius: 14,
   },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    width: 350,
-    marginHorizontal: 'auto',
-    gap: 7,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingBottom: spacing.lg,
+    gap: spacing.sm,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: 300,
+    flex: 1,
     height: 50,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
     borderRadius: borderRadius.xl,
-    borderWidth: 2,
-    gap: spacing.md,
+    borderWidth: 1,
+    gap: spacing.sm,
   },
   searchPlaceholder: {
     fontSize: fontSize.base,
     fontFamily: 'Inter-Regular',
-    height: 25,
     flex: 1,
   },
   greeting: {
-    fontSize: fontSize.lg,
-    fontFamily: 'Inter-Bold',
+    fontSize: fontSize.base,
+    fontFamily: 'Inter-SemiBold',
   },
   subGreeting: {
     fontSize: fontSize.sm,
@@ -652,27 +872,25 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    position: 'relative',
     borderWidth: 1,
   },
   notificationDot: {
     position: 'absolute',
-    top: 10,
-    right: 10,
+    top: 8,
+    right: 8,
     width: 8,
     height: 8,
     borderRadius: 4,
   },
   heroCard: {
-    marginHorizontal: spacing.xl,
-    marginBottom: spacing.xl,
+    marginHorizontal: 10,
     borderRadius: 24,
     overflow: 'hidden',
     height: 200,
-    width: 350,
+    width: HERO_CARD_WIDTH,
     borderWidth: 1,
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.2,
     shadowRadius: 16,
     elevation: 8,
   },
@@ -685,24 +903,37 @@ const styles = StyleSheet.create({
     borderRadius: 24,
   },
   heroGradient: {
-    padding: 16,
-    borderRadius: 20,
-    flexDirection: 'column',
+    padding: 20,
     justifyContent: 'flex-end',
+    minHeight: 120,
+  },
+  heroDiscountBadge: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+    backgroundColor: '#FF3B30',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  heroDiscountText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '700',
   },
   heroTitle: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '700',
-    marginBottom: 8,
+    marginBottom: 12,
   },
   heroInfo: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 16,
   },
   heroInfoItem: {
     flexDirection: 'row',
@@ -710,8 +941,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   heroInfoText: {
-    fontSize: 13,
-    fontWeight: '500',
+    fontSize: 14,
+    fontWeight: '600',
   },
   section: {
     paddingBottom: spacing.xl,
@@ -722,11 +953,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
     marginBottom: spacing.md,
+    marginTop: spacing.sm,
   },
   sectionTitleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: spacing.sm,
   },
   sectionTitle: {
     fontSize: fontSize.xl,
@@ -742,30 +974,28 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   featuredOffersList: {
-    gap: spacing.sm,
-    marginBottom: spacing.lg,
+    paddingHorizontal: spacing.sm,
+    marginBottom: spacing.md,
   },
   nearYouOffersList: {
-    gap: spacing.md,
-    marginBottom: spacing.lg,
     paddingHorizontal: spacing.lg,
+    gap: spacing.md,
   },
   categoryChip: {
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    alignItems: 'center',
     borderRadius: 20,
     borderWidth: 1,
   },
   categoryChipContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: spacing.sm,
   },
   categoryImage: {
     width: 40,
     height: 40,
-    borderRadius: 15,
+    borderRadius: 12,
   },
   categoryChipText: {
     fontSize: fontSize.sm,
@@ -785,109 +1015,154 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     borderWidth: 1,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.15,
     shadowRadius: 12,
     elevation: 6,
-    marginTop: 75,
+    marginTop: 70,
   },
   nearyouCard: {
-    width: 250,
+    width: 280,
     overflow: 'hidden',
-    borderWidth: 2,
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 3,
-    marginVertical: 10,
-    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderRadius: 16,
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 5,
   },
   nearyouImage: {
     width: '100%',
     height: 160,
   },
-  nearyouContent: {
+  nearyouGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 160,
+    justifyContent: 'flex-start',
+    alignItems: 'flex-end',
     padding: 12,
+  },
+  nearyouBadge: {
+    backgroundColor: '#FF3B30',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+  },
+  nearyouBadgeText: {
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  nearyouContent: {
+    padding: 14,
   },
   nearyouHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   nearyouTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    flex: 1,
-  },
-  discountBadge: {
-    paddingVertical: 2,
-    paddingHorizontal: 8,
-    borderRadius: 12,
+    fontSize: 17,
     fontWeight: '700',
-    color: '#fff',
-    fontSize: 12,
+    flex: 1,
+    marginRight: 8,
+  },
+  ratingPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  ratingPillText: {
+    fontSize: 13,
+    fontWeight: '600',
   },
   nearyouDetails: {
-    marginBottom: 8,
-    gap: 5,
+    marginBottom: 10,
   },
   nearyouDetailItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
+    gap: 6,
+    marginBottom: 4,
   },
   nearyouDetailText: {
     fontSize: 13,
     fontWeight: '500',
+    flex: 1,
   },
   nearyouFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 6,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(0,0,0,0.05)',
+  },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   imageContainer: {
     position: 'absolute',
-    top: -75,
+    top: -65,
     left: 0,
     right: 0,
-    shadowOffset: { width: 0, height: 20 },
     alignItems: 'center',
     zIndex: 10,
   },
   offerImage: {
     width: 130,
     height: 130,
-    borderRadius: 55,
-    borderWidth: 1,
+    borderRadius: 65,
+    borderWidth: 4,
+  },
+  offerImageBadge: {
+    position: 'absolute',
+    top: 0,
+    right: '28%',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 10,
+  },
+  offerImageBadgeText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '700',
   },
   offerCardContent: {
     padding: spacing.md,
-    paddingTop: 60,
+    paddingTop: 70,
     gap: 8,
   },
   offerHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    marginBottom: 4,
   },
   offerTitle: {
     fontSize: fontSize.base,
     fontFamily: 'Inter-Bold',
-    flex: 1,
-    marginRight: spacing.sm,
+    minHeight: 40,
   },
   ratingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 15,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
   },
   ratingText: {
     fontSize: 13,
     fontWeight: '600',
+  },
+  metaRow: {
+    marginBottom: 4,
   },
   metaItem: {
     flexDirection: 'row',
@@ -896,18 +1171,13 @@ const styles = StyleSheet.create({
   },
   restaurantText: {
     fontSize: fontSize.xs,
-    fontFamily: 'Inter-SemiBold',
+    fontFamily: 'Inter-Medium',
+    flex: 1,
   },
   offerFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 4,
-  },
-  priceContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
   },
   originalPrice: {
     fontSize: fontSize.xs,
@@ -915,7 +1185,38 @@ const styles = StyleSheet.create({
     textDecorationLine: 'line-through',
   },
   discountedPrice: {
-    fontSize: fontSize.base,
+    fontSize: fontSize.lg,
     fontFamily: 'Inter-Bold',
+  },
+  // Skeleton Styles
+  heroSkeletonContainer: {
+    paddingHorizontal: spacing.lg,
+    marginBottom: spacing.lg,
+  },
+  heroSkeleton: {
+    width: '100%',
+  },
+  categorySkeletonContainer: {
+    paddingHorizontal: spacing.lg,
+    marginBottom: spacing.lg,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  categorySkeleton: {
+    flexDirection: 'row',
+  },
+  nearYouSkeletonContainer: {
+    paddingHorizontal: spacing.lg,
+  },
+  nearYouSkeleton: {
+    flexDirection: 'row',
+  },
+  offerGridSkeleton: {
+    paddingHorizontal: spacing.lg,
+  },
+  gridSkeletonRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
   },
 });

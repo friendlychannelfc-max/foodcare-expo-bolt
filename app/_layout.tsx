@@ -12,11 +12,13 @@ import {
 import * as SplashScreen from 'expo-splash-screen';
 import { AlertProvider } from '@/providers/AlertProvider';
 import React from 'react';
+import { useTheme } from '@/hooks/useTheme';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   useFrameworkReady();
+  const { isDark } = useTheme();
 
   const [fontsLoaded, fontError] = useFonts({
     'Inter-Regular': Inter_400Regular,
@@ -52,7 +54,8 @@ export default function RootLayout() {
           <Stack.Screen name="+not-found" />
         </Stack>
       </AlertProvider>
-      <StatusBar style="auto" />
+      {/* 👇 Configure status bar manually */}
+      <StatusBar style={isDark ? 'light' : 'dark'} />
     </>
   );
 }

@@ -12,6 +12,7 @@ import {
   Platform,
   TouchableWithoutFeedback,
   Keyboard,
+  Dimensions,
 } from 'react-native';
 import { router } from 'expo-router';
 import {
@@ -27,11 +28,17 @@ import { useAuthStore } from '@/stores/authStore';
 import { useTheme } from '@/hooks/useTheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAlert } from '@/providers/AlertProvider';
+import { MotiView } from 'moti';
+import { Skeleton } from 'moti/skeleton';
+import { fontSize, spacing } from '@/constants/theme';
 
 export default function PersonalInfoScreen() {
-  const { theme } = useTheme();
-  const { user, updateProfile } = useAuthStore();
+  const { theme, isDark } = useTheme();
+  const { user, updateProfile, isLoading } = useAuthStore();
   const { showAlert } = useAlert();
+  const colorMode = isDark ? 'dark' : 'light';
+  const { width: SCREEN_WIDTH } = Dimensions.get('window');
+  const HERO_CARD_WIDTH = SCREEN_WIDTH - 40;
   const [formData, setFormData] = useState({
     fullName: user?.full_name || '',
     email: user?.email || '',
@@ -104,6 +111,60 @@ export default function PersonalInfoScreen() {
       editable: true,
     },
   ];
+  const HeroSkeleton = () => (
+    <MotiView style={styles.heroSkeletonContainer}>
+      <Skeleton
+        colorMode={colorMode}
+        radius={24}
+        height={200}
+        width={HERO_CARD_WIDTH}
+      />
+      <Skeleton
+        colorMode={colorMode}
+        radius={24}
+        height={400}
+        width={HERO_CARD_WIDTH}
+      />
+    </MotiView>
+  );
+  if (isLoading) {
+    return (
+      <SafeAreaView
+        style={[
+          styles.container,
+          {
+            backgroundColor: theme.background,
+            padding: 30,
+            alignItems: 'center',
+          },
+        ]}
+      >
+        <View style={[{ flexDirection: 'row' }]}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+          >
+            <ArrowLeft color={theme.text} size={24} />
+          </TouchableOpacity>
+          <Text
+            style={[
+              styles.title,
+              {
+                color: theme.text,
+                width: '100%',
+                textAlign: 'center',
+                marginBottom: 40,
+              },
+            ]}
+          >
+            Personal Information
+          </Text>
+        </View>
+
+        {HeroSkeleton()}
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView
@@ -258,6 +319,16 @@ export default function PersonalInfoScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  heroSkeletonContainer: {
+    paddingHorizontal: spacing.lg,
+    marginBottom: spacing.lg,
+    gap: 40,
+  },
+  title: {
+    fontSize: fontSize['xl'],
+    fontFamily: 'Inter-Bold',
+    marginBottom: spacing.xs,
   },
   header: {
     flexDirection: 'row',

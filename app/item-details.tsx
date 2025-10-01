@@ -348,10 +348,10 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   itemImage: {
-    width: 200,
+    width: 250,
+    height: 250,
     borderRadius: 100,
     marginHorizontal: 'auto',
-    height: 200,
   },
   detailsContainer: {
     flex: 1,

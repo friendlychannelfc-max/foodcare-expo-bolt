@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   },
   cartList: {
     paddingHorizontal: 24,
-    paddingBottom: 100,
+    paddingBottom: 200,
     gap: 16,
   },
   cartItem: {
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     padding: 24,
-    borderTopWidth: 1,
+    borderTopWidth: 2,
   },
   totalContainer: {
     flexDirection: 'row',

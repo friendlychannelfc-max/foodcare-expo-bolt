@@ -14,7 +14,6 @@ import {
 import { router } from 'expo-router';
 import { ArrowLeft, Phone, Shield, Check } from 'lucide-react-native';
 import { CountryPicker } from 'react-native-country-codes-picker';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/stores/authStore';
 import { useAlert } from '@/providers/AlertProvider';
 import { useTheme } from '@/hooks/useTheme';
@@ -24,21 +23,6 @@ interface Country {
   code: string;
   flag: string;
   name?: string;
-}
-
-interface ColorTheme {
-  background: string;
-  primary: string;
-  primaryLight: string;
-  secondary: string;
-  text: string;
-  textSecondary: string;
-  inputBackground: string;
-  border: string;
-  cardBackground: string;
-  success: string;
-  error: string;
-  warning: string;
 }
 
 export default function PhoneLoginScreen(): JSX.Element {

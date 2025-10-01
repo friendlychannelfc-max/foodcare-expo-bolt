@@ -11,6 +11,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useAppStore } from '@/stores/appStore';
 import { useTheme } from '@/hooks/useTheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function CategoriesScreen() {
   const { theme } = useTheme();
@@ -85,31 +86,54 @@ export default function CategoriesScreen() {
       ]}
       onPress={() => router.push(`/offer-details?id=${offer.id}`)}
     >
-      <Image source={offer.image_url} style={styles.offerImage} />
-      <View style={styles.discountBadge}>
-        <Text style={styles.discountText}>
-          {offer.discount_percentage}% OFF
-        </Text>
-      </View>
-      <View style={styles.offerContent}>
-        <Text
-          style={[styles.offerTitle, { color: theme.text }]}
-          numberOfLines={2}
-        >
-          {offer.title}
-        </Text>
-        <Text style={[styles.restaurantName, { color: theme.textSecondary }]}>
-          {offer.restaurant.name}
-        </Text>
-        <View style={styles.priceContainer}>
-          <Text style={[styles.originalPrice, { color: theme.textSecondary }]}>
-            ${offer.original_price.toFixed(2)}
-          </Text>
-          <Text style={[styles.discountedPrice, { color: theme.primary }]}>
-            ${offer.discounted_price.toFixed(2)}
+      <LinearGradient
+        colors={
+          offer.is_featured ? ['#FFD700', '#FFA500'] : [theme.card, theme.card]
+        } // gold gradient
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ borderRadius: 20, flex: 1 }}
+      >
+        <Image source={offer.image_url} style={styles.offerImage} />
+        <View style={styles.discountBadge}>
+          <Text style={styles.discountText}>
+            {offer.discount_percentage}% OFF
           </Text>
         </View>
-      </View>
+        <View style={styles.offerContent}>
+          <Text
+            style={[styles.offerTitle, { color: theme.text }]}
+            numberOfLines={2}
+          >
+            {offer.title}
+          </Text>
+          <Text
+            style={[
+              styles.restaurantName,
+              {
+                color: offer.is_featured ? theme.text : theme.textSecondary,
+              },
+            ]}
+          >
+            {offer.restaurant.name}
+          </Text>
+          <View style={styles.priceContainer}>
+            <Text
+              style={[
+                styles.originalPrice,
+                {
+                  color: offer.is_featured ? theme.text : theme.textSecondary,
+                },
+              ]}
+            >
+              ${offer.original_price.toFixed(2)}
+            </Text>
+            <Text style={[styles.discountedPrice, { color: theme.success }]}>
+              ${offer.discounted_price.toFixed(2)}
+            </Text>
+          </View>
+        </View>
+      </LinearGradient>
     </TouchableOpacity>
   );
 
@@ -170,7 +194,9 @@ export default function CategoriesScreen() {
         </View>
 
         <FlatList
-          data={filteredOffers}
+          data={filteredOffers.sort(
+            (a, b) => (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0)
+          )}
           renderItem={renderOfferItem}
           keyExtractor={(item) => item.id}
           numColumns={2}
