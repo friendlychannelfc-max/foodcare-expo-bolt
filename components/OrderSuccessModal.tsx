@@ -1,11 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal } from 'react-native';
+import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { CheckCircle, Copy, X } from 'lucide-react-native';
+import { CheckCircle, Copy } from 'lucide-react-native';
 import { useTheme } from '@/hooks/useTheme';
 import { useAlert } from '@/providers/AlertProvider';
 import { router } from 'expo-router';
-import { spacing, borderRadius, fontSize, shadows } from '@/constants/theme';
 
 interface OrderSuccessModalProps {
   visible: boolean;
@@ -49,279 +48,153 @@ export default function OrderSuccessModal({
       animationType="fade"
       onRequestClose={handleClose}
     >
-      <View
-        style={[styles.modalOverlay, { backgroundColor: theme.background }]}
-      >
+      <View className="flex-1 justify-center items-center px-5 bg-black/50">
         <View
-          style={[
-            styles.modalContent,
-            { backgroundColor: theme.card },
-            shadows.xl,
-          ]}
+          className="w-full max-w-sm rounded-3xl p-6"
+          style={{ backgroundColor: theme.card }}
         >
           {/* Success Icon */}
-          <View
-            style={[
-              styles.successIconContainer,
-              { backgroundColor: theme.successLight },
-            ]}
-          >
-            <CheckCircle color={theme.success} size={64} />
+          <View className="items-center mb-4">
+            <View
+              className="w-16 h-16 rounded-full items-center justify-center"
+              style={{ backgroundColor: theme.successLight }}
+            >
+              <CheckCircle color={theme.success} size={40} />
+            </View>
           </View>
 
           {/* Title */}
-          <Text style={[styles.modalTitle, { color: theme.text }]}>
+          <Text
+            className="text-2xl font-bold text-center mb-1"
+            style={{ color: theme.text }}
+          >
             Order Reserved!
           </Text>
-          <Text style={[styles.modalSubtitle, { color: theme.textSecondary }]}>
+          <Text
+            className="text-sm text-center mb-5"
+            style={{ color: theme.textSecondary }}
+          >
             Your order has been successfully placed
           </Text>
 
-          {/* Order Details Card */}
-          <View
-            style={[
-              styles.detailsCard,
-              {
-                backgroundColor: theme.backgroundSecondary,
-                borderColor: theme.border,
-              },
-            ]}
+          {/* Order Number */}
+          <TouchableOpacity
+            className="flex-row items-center justify-center gap-2 py-3 px-4 rounded-xl mb-4"
+            style={{ backgroundColor: theme.card }}
+            onPress={handleCopyOrderNumber}
+            activeOpacity={0.7}
           >
-            {/* Order Number */}
-            <View style={styles.orderNumberSection}>
-              <Text style={[styles.label, { color: theme.textSecondary }]}>
-                Order Number
-              </Text>
-              <TouchableOpacity
-                style={[
-                  styles.orderNumberContainer,
-                  { backgroundColor: theme.primary + '15' },
-                ]}
-                onPress={handleCopyOrderNumber}
-              >
-                <Text style={[styles.orderNumber, { color: theme.text }]}>
-                  {orderNumber}
-                </Text>
-                <Copy size={20} color={theme.primaryDark} />
-              </TouchableOpacity>
-            </View>
+            <Text
+              className="text-lg font-bold tracking-wider"
+              style={{ color: theme.primary }}
+            >
+              {orderNumber}
+            </Text>
+            <Copy size={18} color={theme.primary} />
+          </TouchableOpacity>
 
-            {/* Divider */}
-            <View style={[styles.divider, { backgroundColor: theme.border }]} />
-
-            {/* Customer Info */}
-            <View style={styles.infoRow}>
-              <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
-                Name
-              </Text>
-              <Text style={[styles.infoValue, { color: theme.text }]}>
-                {customerInfo.name}
-              </Text>
-            </View>
-
-            <View style={styles.infoRow}>
-              <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
-                Phone
-              </Text>
-              <Text style={[styles.infoValue, { color: theme.text }]}>
-                {customerInfo.phone}
-              </Text>
-            </View>
+          {/* Customer Info */}
+          <View
+            className="rounded-2xl p-4 mb-4 gap-2.5"
+            style={{ backgroundColor: theme.backgroundSecondary }}
+          >
+            <InfoRow label="Name" value={customerInfo.name} theme={theme} />
+            <InfoRow label="Phone" value={customerInfo.phone} theme={theme} />
 
             {customerInfo.pickupTime && (
-              <View style={styles.infoRow}>
-                <Text
-                  style={[styles.infoLabel, { color: theme.textSecondary }]}
-                >
-                  Pickup Time
-                </Text>
-                <Text style={[styles.infoValue, { color: theme.text }]}>
-                  {customerInfo.pickupTime}
-                </Text>
-              </View>
+              <InfoRow
+                label="Pickup"
+                value={customerInfo.pickupTime}
+                theme={theme}
+              />
             )}
 
             {customerInfo.specialInstructions && (
-              <View style={[styles.infoRow, styles.instructionsRow]}>
+              <View className="gap-1 pt-1">
                 <Text
-                  style={[styles.infoLabel, { color: theme.textSecondary }]}
+                  className="text-xs"
+                  style={{ color: theme.textSecondary }}
                 >
                   Instructions
                 </Text>
-                <Text style={[styles.instructionsText, { color: theme.text }]}>
+                <Text
+                  className="text-sm leading-5"
+                  style={{ color: theme.text }}
+                >
                   {customerInfo.specialInstructions}
                 </Text>
               </View>
             )}
           </View>
 
-          {/* Important Note */}
+          {/* Note */}
           <View
-            style={[
-              styles.noteContainer,
-              {
-                backgroundColor: theme.warningLight,
-                borderColor: theme.warning,
-              },
-            ]}
+            className="rounded-xl py-2.5 px-3 mb-4"
+            style={{ backgroundColor: theme.warningLight }}
           >
-            <Text style={[styles.noteText, { color: theme.warning }]}>
-              📸 Take a screenshot to show at the restaurant
+            <Text
+              className="text-xs font-semibold text-center"
+              style={{ color: theme.warning }}
+            >
+              📸 Screenshot to show at restaurant
             </Text>
           </View>
 
           {/* Action Buttons */}
-          <TouchableOpacity
-            style={[styles.primaryButton, { backgroundColor: theme.primary }]}
-            onPress={handleClose}
-          >
-            <Text style={styles.primaryButtonText}>Done</Text>
-          </TouchableOpacity>
+          <View className="gap-2">
+            <TouchableOpacity
+              className="py-3.5 rounded-xl items-center"
+              style={{ backgroundColor: theme.primary }}
+              onPress={handleClose}
+              activeOpacity={0.8}
+            >
+              <Text className="text-white text-base font-semibold">Done</Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[
-              styles.secondaryButton,
-              { backgroundColor: theme.card, borderColor: theme.border },
-            ]}
-            onPress={() => {
-              onClose();
-              router.push('/(tabs)/order_history');
-            }}
-          >
-            <Text style={[styles.secondaryButtonText, { color: theme.text }]}>
-              View Order History
-            </Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              className="py-3.5 rounded-xl items-center border"
+              style={{
+                backgroundColor: theme.card,
+                borderColor: theme.border,
+              }}
+              onPress={() => {
+                onClose();
+                router.push('/(tabs)/order_history');
+              }}
+              activeOpacity={0.7}
+            >
+              <Text
+                className="text-base font-semibold"
+                style={{ color: theme.textSecondary }}
+              >
+                View Order History
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     </Modal>
   );
 }
 
-const styles = StyleSheet.create({
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.lg,
-  },
-  modalContent: {
-    width: '100%',
-    maxWidth: 400,
-    borderRadius: borderRadius.xxl,
-    padding: spacing.xl,
-    alignItems: 'center',
-  },
-  successIconContainer: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: spacing.lg,
-  },
-  modalTitle: {
-    fontSize: fontSize['3xl'],
-    fontFamily: 'Inter-Bold',
-    marginBottom: spacing.sm,
-    textAlign: 'center',
-  },
-  modalSubtitle: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-Regular',
-    marginBottom: spacing.xl,
-    textAlign: 'center',
-  },
-  detailsCard: {
-    width: '100%',
-    borderRadius: borderRadius.xl,
-    borderWidth: 1,
-    padding: spacing.lg,
-    marginBottom: spacing.lg,
-  },
-  orderNumberSection: {
-    marginBottom: spacing.md,
-  },
-  label: {
-    fontSize: fontSize.sm,
-    fontFamily: 'Inter-Regular',
-    marginBottom: spacing.sm,
-  },
-  orderNumberContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
-  },
-  orderNumber: {
-    fontSize: fontSize.lg,
-    fontFamily: 'Inter-Bold',
-    letterSpacing: 1,
-  },
-  divider: {
-    height: 1,
-    width: '100%',
-    marginVertical: spacing.md,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
-  instructionsRow: {
-    alignItems: 'flex-start',
-    flexDirection: 'column',
-    gap: spacing.sm,
-  },
-  infoLabel: {
-    fontSize: fontSize.sm,
-    fontFamily: 'Inter-Regular',
-  },
-  infoValue: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-SemiBold',
-  },
-  instructionsText: {
-    fontSize: fontSize.sm,
-    fontFamily: 'Inter-Regular',
-    lineHeight: 20,
-  },
-  noteContainer: {
-    width: '100%',
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
-    borderWidth: 2,
-    marginBottom: spacing.lg,
-  },
-  noteText: {
-    fontSize: fontSize.sm,
-    fontFamily: 'Inter-SemiBold',
-    textAlign: 'center',
-  },
-  primaryButton: {
-    width: '100%',
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-SemiBold',
-  },
-  secondaryButton: {
-    width: '100%',
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
-    alignItems: 'center',
-    borderWidth: 1,
-  },
-  secondaryButtonText: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-SemiBold',
-  },
-});
+// Helper component for info rows
+function InfoRow({
+  label,
+  value,
+  theme,
+}: {
+  label: string;
+  value: string;
+  theme: any;
+}) {
+  return (
+    <View className="flex-row justify-between items-center">
+      <Text className="text-xs" style={{ color: theme.textSecondary }}>
+        {label}
+      </Text>
+      <Text className="text-sm font-semibold" style={{ color: theme.text }}>
+        {value}
+      </Text>
+    </View>
+  );
+}

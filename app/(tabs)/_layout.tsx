@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 import {
   Home,
   ShoppingCart,
-  Box,
+  UtensilsCrossed,
   BookMarked,
   Settings,
 } from 'lucide-react-native';
@@ -76,7 +76,7 @@ export default function TabLayout() {
         name="categories"
         options={{
           tabBarIcon: ({ color, focused, size }) =>
-            renderIcon(Box, focused, color, size),
+            renderIcon(UtensilsCrossed, focused, color, size),
         }}
       />
       <Tabs.Screen

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
+import './global.css';
 import {
   useFonts,
   Inter_400Regular,
@@ -13,7 +14,6 @@ import * as SplashScreen from 'expo-splash-screen';
 import { AlertProvider } from '@/providers/AlertProvider';
 import React from 'react';
 import { useTheme } from '@/hooks/useTheme';
-
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -43,15 +43,7 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="auth" />
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="offer-details" />
-          <Stack.Screen name="item-details" />
-          <Stack.Screen name="checkout" />
-          <Stack.Screen name="appearance" />
-          <Stack.Screen name="help-center" />
-          <Stack.Screen name="personal-info" />
-          <Stack.Screen name="notifications" />
-          <Stack.Screen name="search" />
-          <Stack.Screen name="+not-found" />
+          <Stack.Screen name="in_app_screens" />
         </Stack>
       </AlertProvider>
       {/* 👇 Configure status bar manually */}

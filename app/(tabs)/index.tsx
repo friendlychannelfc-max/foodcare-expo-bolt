@@ -9,7 +9,6 @@ import React, {
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   TouchableOpacity,
   Image,
@@ -29,14 +28,16 @@ import {
   Sparkles,
   MapPinned,
   MapPinHouse,
-  TextSelect,
   User,
+  UtensilsCrossed,
+  SunMoon,
+  MapPin,
+  Clock,
 } from 'lucide-react-native';
 import { useAppStore } from '@/stores/appStore';
 import { useTheme } from '@/hooks/useTheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { spacing, borderRadius, fontSize } from '@/constants/theme';
 import { FilterOptions, Offer } from '@/types/appTypes';
 import FilterModal from '@/components/HomeScreenFilter';
 import { MotiView } from 'moti';
@@ -45,12 +46,20 @@ import { Skeleton } from 'moti/skeleton';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const HERO_CARD_WIDTH = SCREEN_WIDTH - 40;
 
+// Fixed heights for consistency
+const CARD_HEIGHTS = {
+  HERO: 200,
+  NEAR_YOU: 320,
+  OFFER_CARD: 200,
+  CATEGORY_CHIP: 56,
+};
+
 const Spacer = ({ height = 16, width = 0 }) => (
   <View style={{ height, width }} />
 );
 
 export default function HomeScreen(): JSX.Element {
-  const { theme, isDark } = useTheme();
+  const { theme, isDark, setTheme } = useTheme();
   const { offers, categories, isLoading, refreshData } = useAppStore();
 
   const [refreshing, setRefreshing] = useState(false);
@@ -114,10 +123,10 @@ export default function HomeScreen(): JSX.Element {
         filtered = filtered.filter((offer: Offer) => {
           const price = offer.discounted_price;
           return filters.priceRange.some((range) => {
-            if (range === '$') return price < 10;
-            if (range === '$$') return price >= 10 && price < 20;
-            if (range === '$$$') return price >= 20 && price < 30;
-            if (range === '$$$$') return price >= 30;
+            if (range === '$1-9') return price < 10;
+            if (range === '$10-19') return price >= 10 && price < 20;
+            if (range === '$20-29') return price >= 20 && price < 30;
+            if (range === '$30+') return price >= 30;
             return false;
           });
         });
@@ -153,53 +162,56 @@ export default function HomeScreen(): JSX.Element {
   const renderFeaturedHero = useCallback(
     ({ item }: { item: Offer }) => (
       <TouchableOpacity
-        style={[
-          styles.heroCard,
-          {
-            backgroundColor: theme.card,
-            borderColor: theme.border,
-            shadowColor: theme.shadow,
-          },
-        ]}
-        onPress={() => router.push(`/offer-details?id=${item.id}`)}
+        className="mx-2.5 rounded-2xl overflow-hidden border shadow-lg"
+        style={{
+          backgroundColor: theme.card,
+          borderColor: theme.border,
+          shadowColor: theme.shadow,
+          width: HERO_CARD_WIDTH,
+          height: CARD_HEIGHTS.HERO,
+        }}
+        onPress={() =>
+          router.push(`/in_app_screens/offer-details?id=${item.id}`)
+        }
         activeOpacity={0.9}
       >
         <ImageBackground
           source={item.image_url}
-          style={styles.heroBackground}
-          imageStyle={styles.heroBackgroundImage}
+          className="w-full h-full justify-end"
+          imageStyle={{ borderRadius: 12 }}
           resizeMode="cover"
         >
           <LinearGradient
             colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.5)', 'rgba(0,0,0,0.85)']}
-            style={styles.heroGradient}
+            className="p-5 justify-end"
+            style={{ minHeight: 120 }}
           >
-            <View style={styles.heroDiscountBadge}>
-              <Text style={styles.heroDiscountText}>
+            <View className="absolute top-4 right-4 bg-red-500 px-3 py-1.5 rounded-xl">
+              <Text className="text-white text-sm font-bold">
                 -{item.discount_percentage}%
               </Text>
             </View>
             <Text
-              style={[styles.heroTitle, { color: '#fff' }]}
+              className="text-white text-xl font-bold mb-3"
               numberOfLines={2}
             >
               {item.title}
             </Text>
 
-            <View style={styles.heroInfo}>
-              <View style={styles.heroInfoItem}>
+            <View className="flex-row justify-between items-center bg-white/20 py-2 px-3.5 rounded-2xl">
+              <View className="flex-row items-center gap-1.5 flex-1 mr-2">
                 <ChefHat color="#fff" size={18} />
                 <Text
-                  style={[styles.heroInfoText, { color: '#fff' }]}
+                  className="text-white text-sm font-semibold flex-1"
                   numberOfLines={1}
                 >
                   {item.restaurant.name}
                 </Text>
               </View>
 
-              <View style={styles.heroInfoItem}>
+              <View className="flex-row items-center gap-1.5">
                 <Star color="#FFD700" size={18} fill="#FFD700" />
-                <Text style={[styles.heroInfoText, { color: '#fff' }]}>
+                <Text className="text-white text-sm font-semibold">
                   {item.rating.toFixed(1)}
                 </Text>
               </View>
@@ -214,23 +226,25 @@ export default function HomeScreen(): JSX.Element {
   const renderCategoryChip = useCallback(
     ({ item }: { item: any }) => (
       <TouchableOpacity
-        style={[
-          styles.categoryChip,
-          {
-            backgroundColor: theme.card,
-            borderColor: theme.border,
-          },
-        ]}
+        className="px-4 py-2 rounded-2xl border mr-2"
+        style={{
+          backgroundColor: theme.card,
+          borderColor: theme.border,
+          height: CARD_HEIGHTS.CATEGORY_CHIP,
+        }}
         activeOpacity={0.7}
         onPress={() => router.push(`/(tabs)/categories?categoryId=${item.id}`)}
       >
-        <View style={styles.categoryChipContent}>
+        <View className="flex-row items-center gap-3 h-full">
           <Image
             source={item.image_url}
-            style={styles.categoryImage}
+            className="w-10 h-10 rounded-xl"
             resizeMode="cover"
           />
-          <Text style={[styles.categoryChipText, { color: theme.text }]}>
+          <Text
+            className="text-sm font-inter-semibold"
+            style={{ color: theme.text }}
+          >
             {item.name}
           </Text>
         </View>
@@ -242,77 +256,117 @@ export default function HomeScreen(): JSX.Element {
   const renderNearYouCard = useCallback(
     ({ item: offer }: { item: Offer }) => (
       <TouchableOpacity
-        style={[
-          styles.nearyouCard,
-          {
-            borderColor: theme.border,
-            backgroundColor: theme.card,
-            shadowColor: theme.shadow,
-          },
-        ]}
+        className="overflow-hidden border rounded-2xl shadow-md mr-4"
+        style={{
+          borderColor: theme.border,
+          width: 280,
+          height: CARD_HEIGHTS.NEAR_YOU,
+          backgroundColor: theme.card,
+          shadowColor: theme.shadow,
+        }}
         activeOpacity={0.85}
-        onPress={() => router.push(`/offer-details?id=${offer.id}`)}
+        onPress={() =>
+          router.push(`/in_app_screens/offer-details?id=${offer.id}`)
+        }
       >
         <Image
           source={offer.image_url}
-          style={styles.nearyouImage}
+          className="w-full"
+          style={{ height: 160 }}
           resizeMode="cover"
         />
         <LinearGradient
           colors={['transparent', 'rgba(50, 49, 49, 0.2)']}
-          style={styles.nearyouGradient}
+          className="absolute top-0 left-0 right-0 justify-start items-end p-3"
+          style={{ height: 160 }}
         >
-          <View style={styles.nearyouBadge}>
-            <Text style={styles.nearyouBadgeText}>
+          <View className="bg-red-500 px-2.5 py-1.5 rounded-lg">
+            <Text className="text-white text-xs font-bold">
               -{offer.discount_percentage}%
             </Text>
           </View>
         </LinearGradient>
 
-        <View style={styles.nearyouContent}>
-          <View style={styles.nearyouHeader}>
-            <Text
-              style={[styles.nearyouTitle, { color: theme.text }]}
-              numberOfLines={1}
-            >
-              {offer.title}
-            </Text>
-            <View
-              style={[
-                styles.ratingPill,
-                { backgroundColor: theme.warning + '20' },
-              ]}
-            >
-              <Star fill={theme.text} color={theme.warning} size={14} />
-              <Text style={[styles.ratingPillText, { color: theme.text }]}>
-                {offer.rating.toFixed(1)}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.nearyouDetails}>
-            <View style={styles.nearyouDetailItem}>
-              <ChefHat color={theme.primary} size={16} />
+        <View className="p-3.5 flex-1 justify-between">
+          <View>
+            <View className="flex-row mb-1 justify-between items-center">
               <Text
-                style={[
-                  styles.nearyouDetailText,
-                  { color: theme.textSecondary },
-                ]}
+                className="text-lg font-bold flex-1 mr-2"
+                style={{ color: theme.text }}
                 numberOfLines={1}
               >
-                {offer.restaurant.name}
+                {offer.title}
               </Text>
+              <View
+                className="flex-row items-center gap-1 px-2 py-1 rounded-xl"
+                style={{ backgroundColor: theme.warning + '20' }}
+              >
+                <Star fill={theme.text} color={theme.warning} size={14} />
+                <Text
+                  className="text-xs font-semibold"
+                  style={{ color: theme.text }}
+                >
+                  {offer.rating.toFixed(1)}
+                </Text>
+              </View>
+            </View>
+
+            <View className="mb-1 gap-2">
+              <View className="flex-row items-center gap-1.5">
+                <ChefHat color={theme.primary} size={16} />
+                <Text
+                  className="text-xs font-medium flex-1"
+                  style={{ color: theme.textSecondary }}
+                  numberOfLines={1}
+                >
+                  {offer.restaurant.name}
+                </Text>
+              </View>
+              <View className="flex-row items-center gap-1.5">
+                <MapPin color={theme.primary} size={16} />
+                <Text
+                  className="text-xs font-medium flex-1"
+                  style={{ color: theme.textSecondary }}
+                  numberOfLines={1}
+                >
+                  {offer.restaurant.address}
+                </Text>
+              </View>
+              <View className="flex-row items-center gap-1.5">
+                <Clock color={theme.primary} size={16} />
+                <Text
+                  className="text-xs font-medium flex-1"
+                  style={{ color: theme.textSecondary }}
+                  numberOfLines={1}
+                >
+                  {offer.restaurant.opening_hours}
+                </Text>
+              </View>
+              <View className="flex-row items-center gap-1.5">
+                <User color={theme.primary} size={16} />
+                <Text
+                  className="text-xs font-medium flex-1"
+                  style={{ color: theme.textSecondary }}
+                  numberOfLines={1}
+                >
+                  {offer.review_count} reviews
+                </Text>
+              </View>
             </View>
           </View>
 
-          <View style={styles.nearyouFooter}>
-            <View style={styles.priceRow}>
+          <View className="flex-row justify-between items-center border-t border-t-black/5">
+            <View className="flex-row items-center justify-end w-full gap-2">
               <Text
-                style={[styles.originalPrice, { color: theme.textSecondary }]}
+                className="text-sm font-inter-regular line-through"
+                style={{ color: theme.textSecondary }}
               >
                 ${offer.original_price}
               </Text>
-              <Text style={[styles.discountedPrice, { color: theme.success }]}>
+              <Text
+                className="text-2xl font-semibold"
+                style={{ color: theme.success }}
+              >
                 ${offer.discounted_price}
               </Text>
             </View>
@@ -326,129 +380,125 @@ export default function HomeScreen(): JSX.Element {
   const renderOfferCard = useCallback(
     ({ item: offer }: { item: Offer }) => (
       <TouchableOpacity
-        style={[
-          styles.offerCard,
-          {
-            backgroundColor: offer.is_featured
-              ? 'rgb(230, 179, 14,0.5)'
-              : theme.card,
-            borderColor: theme.border,
-            shadowColor: theme.shadow,
-          },
-        ]}
-        onPress={() => router.push(`/offer-details?id=${offer.id}`)}
+        className="rounded-2xl overflow-visible border border-2 shadow-sm"
+        style={{
+          borderColor: theme.border,
+          shadowColor: theme.shadow,
+          height: CARD_HEIGHTS.OFFER_CARD,
+        }}
+        onPress={() =>
+          router.push(`/in_app_screens/offer-details?id=${offer.id}`)
+        }
         activeOpacity={0.85}
       >
         <LinearGradient
-          colors={
-            offer.is_featured
-              ? ['#FFD700', '#FFA500']
-              : [theme.card, theme.card]
-          } // gold gradient
+          colors={[theme.card, theme.card]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={{ borderRadius: 20 }}
+          className=" h-full"
+          style={[{ borderRadius: 12 }]}
         >
-          <View style={styles.imageContainer}>
+          <View
+            className="absolute -top-20 left-0 right-0  items-center z-10"
+            style={{ elevation: 10 }}
+          >
             <Image
               source={offer.image_url}
-              style={[
-                styles.offerImage,
-                {
-                  borderColor: theme.inputBorder,
-                  backgroundColor: theme.card,
-                },
-              ]}
-              resizeMode="cover"
+              className="w-40 h-40 rounded-full border-2"
+              style={{
+                borderColor: theme.inputBorder,
+                backgroundColor: theme.primary,
+              }}
+              resizeMode="contain"
             />
             <View
-              style={[styles.offerImageBadge, { backgroundColor: theme.error }]}
+              className="absolute top-0 right-7 px-2 py-1 rounded-lg"
+              style={{ backgroundColor: theme.error }}
             >
-              <Text style={styles.offerImageBadgeText}>
+              <Text className="text-white text-xs font-bold">
                 -{offer.discount_percentage}%
               </Text>
             </View>
           </View>
 
-          <View style={styles.offerCardContent}>
-            <View style={styles.offerHeader}>
-              <Text
-                style={[styles.offerTitle, { color: theme.text }]}
-                numberOfLines={2}
-              >
-                {offer.title}
-              </Text>
-            </View>
-
-            <View style={styles.metaRow}>
-              <View style={styles.metaItem}>
-                <ChefHat
-                  color={offer.is_featured ? theme.text : theme.primary}
-                  size={14}
-                />
+          <View className="p-4 pt-24 gap-2 flex-1 justify-between">
+            <View>
+              <View className="mb-1">
                 <Text
-                  style={[
-                    styles.restaurantText,
-                    {
+                  className="text-lg font-semibold truncate"
+                  style={{ color: theme.text }}
+                  numberOfLines={2}
+                >
+                  {offer.title.length > 16
+                    ? offer.title.slice(0, 17).concat('..')
+                    : offer.title}
+                </Text>
+              </View>
+
+              <View className="mb-1">
+                <View className="flex-row items-center gap-1 mb-1">
+                  <ChefHat
+                    color={offer.is_featured ? theme.text : theme.primary}
+                    size={14}
+                  />
+                  <Text
+                    className="text-xs font-inter-medium flex-1"
+                    style={{
                       color: offer.is_featured
                         ? theme.text
                         : theme.textSecondary,
-                    },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {offer.restaurant.name}
-                </Text>
-              </View>
-              <View style={styles.metaItem}>
-                <User
-                  color={offer.is_featured ? theme.text : theme.primary}
-                  size={14}
-                />
-                <Text
-                  style={[
-                    styles.restaurantText,
-                    {
+                    }}
+                    numberOfLines={1}
+                  >
+                    {offer.restaurant.name}
+                  </Text>
+                </View>
+                <View className="flex-row items-center gap-1">
+                  <User
+                    color={offer.is_featured ? theme.text : theme.primary}
+                    size={14}
+                  />
+                  <Text
+                    className="text-xs font-inter-medium flex-1"
+                    style={{
                       color: offer.is_featured
                         ? theme.text
                         : theme.textSecondary,
-                    },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {offer.review_count} reviews
-                </Text>
+                    }}
+                    numberOfLines={1}
+                  >
+                    {offer.review_count} reviews
+                  </Text>
+                </View>
               </View>
             </View>
 
-            <View style={styles.offerFooter}>
+            <View className="flex-row justify-between items-center">
               <View>
                 <Text
-                  style={[
-                    styles.originalPrice,
-                    {
-                      color: offer.is_featured
-                        ? theme.text
-                        : theme.textSecondary,
-                    },
-                  ]}
+                  className="text-xs font-inter-regular line-through"
+                  style={{
+                    color: offer.is_featured ? theme.text : theme.textSecondary,
+                  }}
                 >
                   ${offer.original_price.toFixed(2)}
                 </Text>
                 <Text
-                  style={[styles.discountedPrice, { color: theme.success }]}
+                  className="text-lg font-semibold"
+                  style={{ color: theme.success }}
                 >
                   ${offer.discounted_price.toFixed(2)}
                 </Text>
               </View>
               <View
-                style={[
-                  styles.ratingContainer,
-                  { backgroundColor: theme.warning + '20' },
-                ]}
+                className="flex-row items-center gap-1 px-2 py-1 rounded-xl"
+                style={{ backgroundColor: theme.warning + '20' }}
               >
                 <Star fill={theme.text} color={theme.warning} size={12} />
-                <Text style={[styles.ratingText, { color: theme.text }]}>
+                <Text
+                  className="text-xs font-semibold"
+                  style={{ color: theme.text }}
+                >
                   {offer.rating.toFixed(1)}
                 </Text>
               </View>
@@ -464,42 +514,62 @@ export default function HomeScreen(): JSX.Element {
 
   // Skeleton Components
   const HeroSkeleton = () => (
-    <MotiView style={styles.heroSkeletonContainer}>
+    <MotiView className="px-6 mb-6 md:px-8">
       <Skeleton
         colorMode={colorMode}
         radius={24}
-        height={200}
+        height={CARD_HEIGHTS.HERO}
         width={HERO_CARD_WIDTH}
       />
     </MotiView>
   );
 
   const CategoriesSkeleton = () => (
-    <View style={styles.categorySkeletonContainer}>
-      <Skeleton colorMode={colorMode} radius={20} height={56} width={130} />
-      <Skeleton colorMode={colorMode} radius={20} height={56} width={140} />
-    </View>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      className="px-6 mb-6 md:px-8"
+    >
+      <Skeleton
+        colorMode={colorMode}
+        radius={20}
+        height={CARD_HEIGHTS.CATEGORY_CHIP}
+        width={130}
+      />
+      <Spacer width={8} />
+      <Skeleton
+        colorMode={colorMode}
+        radius={20}
+        height={CARD_HEIGHTS.CATEGORY_CHIP}
+        width={140}
+      />
+      <Spacer width={8} />
+      <Skeleton
+        colorMode={colorMode}
+        radius={20}
+        height={CARD_HEIGHTS.CATEGORY_CHIP}
+        width={120}
+      />
+    </ScrollView>
   );
 
   const NearYouSkeleton = () => (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={styles.nearYouSkeletonContainer}
+      className="px-6 md:px-8"
     >
-      <View>
+      <View style={{ width: 280, height: CARD_HEIGHTS.NEAR_YOU }}>
         <Skeleton colorMode={colorMode} radius={16} height={160} width={280} />
         <Spacer height={12} />
-        <View style={{ paddingHorizontal: 12 }}>
+        <View className="px-3">
           <Skeleton colorMode={colorMode} width={200} height={20} />
           <Spacer height={8} />
           <Skeleton colorMode={colorMode} width={150} height={16} />
           <Spacer height={8} />
           <Skeleton colorMode={colorMode} width={180} height={16} />
           <Spacer height={12} />
-          <View
-            style={{ flexDirection: 'row', justifyContent: 'space-between' }}
-          >
+          <View className="flex-row justify-between">
             <Skeleton colorMode={colorMode} width={80} height={20} />
             <Skeleton
               colorMode={colorMode}
@@ -511,19 +581,17 @@ export default function HomeScreen(): JSX.Element {
         </View>
       </View>
       <Spacer width={16} />
-      <View>
+      <View style={{ width: 280, height: CARD_HEIGHTS.NEAR_YOU }}>
         <Skeleton colorMode={colorMode} radius={16} height={160} width={280} />
         <Spacer height={12} />
-        <View style={{ paddingHorizontal: 12 }}>
+        <View className="px-3">
           <Skeleton colorMode={colorMode} width={200} height={20} />
           <Spacer height={8} />
           <Skeleton colorMode={colorMode} width={150} height={16} />
           <Spacer height={8} />
           <Skeleton colorMode={colorMode} width={180} height={16} />
           <Spacer height={12} />
-          <View
-            style={{ flexDirection: 'row', justifyContent: 'space-between' }}
-          >
+          <View className="flex-row justify-between">
             <Skeleton colorMode={colorMode} width={80} height={20} />
             <Skeleton
               colorMode={colorMode}
@@ -538,8 +606,8 @@ export default function HomeScreen(): JSX.Element {
   );
 
   const OfferCardSkeleton = () => (
-    <View>
-      <View style={{ alignItems: 'center', marginBottom: 16 }}>
+    <View style={{ height: CARD_HEIGHTS.OFFER_CARD }}>
+      <View className="items-center mb-4">
         <Skeleton
           colorMode={colorMode}
           radius="round"
@@ -551,13 +619,7 @@ export default function HomeScreen(): JSX.Element {
       <Spacer height={8} />
       <Skeleton colorMode={colorMode} width="60%" height={14} />
       <Spacer height={12} />
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
+      <View className="flex-row justify-between items-center">
         <Skeleton colorMode={colorMode} width={60} height={20} />
         <Skeleton colorMode={colorMode} width={50} height={24} radius={12} />
       </View>
@@ -565,17 +627,17 @@ export default function HomeScreen(): JSX.Element {
   );
 
   const OfferGridSkeleton = () => (
-    <View style={styles.offerGrid}>
-      <View style={styles.offerGridItem}>
+    <View className="flex-row flex-wrap px-6 gap-4 md:px-8 lg:gap-6">
+      <View className="w-[47.5%] md:w-[48%] lg:w-[23%]">
         <OfferCardSkeleton />
       </View>
-      <View style={styles.offerGridItem}>
+      <View className="w-[47.5%] md:w-[48%] lg:w-[23%]">
         <OfferCardSkeleton />
       </View>
-      <View style={styles.offerGridItem}>
+      <View className="w-[47.5%] md:w-[48%] lg:w-[23%]">
         <OfferCardSkeleton />
       </View>
-      <View style={styles.offerGridItem}>
+      <View className="w-[47.5%] md:w-[48%] lg:w-[23%]">
         <OfferCardSkeleton />
       </View>
     </View>
@@ -583,76 +645,92 @@ export default function HomeScreen(): JSX.Element {
 
   return (
     <SafeAreaView
-      style={[styles.container, { backgroundColor: theme.background }]}
+      className="flex-1"
+      style={{ backgroundColor: theme.background }}
     >
       <LinearGradient
-        style={styles.mainGradient}
+        className="flex-1"
         colors={[theme.background, theme.backgroundSecondary]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
       >
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
+        {/* Header */}
+        <View className="flex-row justify-between items-center px-6 pt-4 pb-6 md:px-8 md:pt-6">
+          <View className="flex-row items-center gap-4">
             <View
-              style={[
-                styles.avatarContainer,
-                { backgroundColor: theme.border },
-              ]}
+              className="w-12 h-12 items-center justify-center rounded-2xl"
+              style={{ backgroundColor: theme.border }}
             >
               <MapPinned color={theme.primary} size={28} />
             </View>
             <View>
-              <Text style={[styles.greeting, { color: theme.text }]}>
+              <Text
+                className="text-base font-inter-semibold"
+                style={{ color: theme.text }}
+              >
                 Deliver To
               </Text>
               <Text
-                style={[styles.subGreeting, { color: theme.textSecondary }]}
+                className="text-sm font-inter-regular mt-0.5"
+                style={{ color: theme.textSecondary }}
               >
                 Beirut, Hart Hreik
               </Text>
             </View>
           </View>
-          <TouchableOpacity
-            style={[
-              styles.notificationButton,
-              { borderColor: theme.border, backgroundColor: theme.card },
-            ]}
-            onPress={() => router.push('/notifications')}
-          >
-            <Bell color={theme.textSecondary} size={22} />
-            <View
-              style={[styles.notificationDot, { backgroundColor: theme.error }]}
-            />
-          </TouchableOpacity>
+          <View className="flex flex-row gap-2">
+            <TouchableOpacity
+              className="w-11 h-11 rounded-xl justify-center items-center border"
+              style={{
+                borderColor: theme.border,
+                backgroundColor: theme.card,
+              }}
+              onPress={() => setTheme(isDark ? 'light' : 'dark')}
+            >
+              <SunMoon color={theme.textSecondary} size={22} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="w-11 h-11 rounded-xl justify-center items-center border relative"
+              style={{
+                borderColor: theme.border,
+                backgroundColor: theme.card,
+              }}
+              onPress={() => router.push('/in_app_screens/notifications')}
+            >
+              <Bell color={theme.textSecondary} size={22} />
+              <View
+                className="absolute top-2 right-2 w-2 h-2 rounded-full"
+                style={{ backgroundColor: theme.error }}
+              />
+            </TouchableOpacity>
+          </View>
         </View>
 
-        <View style={styles.searchContainer}>
+        {/* Search Bar */}
+        <View className="flex-row items-center px-6 pb-6 gap-2 md:px-8">
           <TouchableOpacity
-            style={[
-              styles.searchBar,
-              {
-                backgroundColor: theme.card,
-                borderColor: theme.border,
-              },
-            ]}
-            onPress={() => router.push('/search')}
+            className="flex-row items-center flex-1 h-12 px-4 rounded-2xl border gap-3"
+            style={{
+              backgroundColor: theme.card,
+              borderColor: theme.border,
+            }}
+            onPress={() => router.push('/in_app_screens/search')}
             activeOpacity={0.7}
           >
             <Search color={theme.textSecondary} size={20} />
             <Text
-              style={[styles.searchPlaceholder, { color: theme.textSecondary }]}
+              className="text-base font-inter-regular flex-1"
+              style={{ color: theme.textSecondary }}
             >
               Search for food, restaurants...
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[
-              styles.headerButton,
-              {
-                backgroundColor: hasActiveFilters ? theme.primary : theme.card,
-                borderColor: hasActiveFilters ? theme.primary : theme.border,
-              },
-            ]}
+            className="w-12 h-12 rounded-2xl justify-center items-center border"
+            style={{
+              backgroundColor: hasActiveFilters ? theme.primary : theme.card,
+              borderColor: hasActiveFilters ? theme.primary : theme.border,
+            }}
             onPress={() => setFilterVisible(true)}
           >
             <Filter
@@ -663,7 +741,7 @@ export default function HomeScreen(): JSX.Element {
         </View>
 
         <ScrollView
-          style={styles.scrollView}
+          className="flex-1"
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
@@ -675,10 +753,13 @@ export default function HomeScreen(): JSX.Element {
           }
         >
           {/* Featured Offers Section */}
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionTitleContainer}>
+          <View className="flex-row justify-between items-center px-6 mb-4 mt-2 md:px-8">
+            <View className="flex-row items-center gap-3">
               <Sparkles color={theme.primary} size={24} />
-              <Text style={[styles.sectionTitle, { color: theme.text }]}>
+              <Text
+                className="text-xl font-semibold"
+                style={{ color: theme.text }}
+              >
                 Featured Offers
               </Text>
             </View>
@@ -692,7 +773,10 @@ export default function HomeScreen(): JSX.Element {
               data={featuredOffers}
               keyExtractor={keyExtractor}
               renderItem={renderFeaturedHero}
-              contentContainerStyle={styles.featuredOffersList}
+              contentContainerStyle={{
+                paddingHorizontal: 10,
+                marginBottom: 16,
+              }}
               horizontal
               showsHorizontalScrollIndicator={false}
               pagingEnabled
@@ -707,32 +791,54 @@ export default function HomeScreen(): JSX.Element {
           )}
 
           {/* Categories Section */}
-          {isLoading ? (
-            <CategoriesSkeleton />
-          ) : (
-            <FlatList
-              data={categories}
-              renderItem={renderCategoryChip}
-              keyExtractor={keyExtractor}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.categoryChipsList}
-            />
-          )}
+          <View className="mb-6">
+            <View className="flex-row justify-between items-center px-6 mb-4 mt-2 md:px-8">
+              <View className="flex-row items-center gap-3">
+                <UtensilsCrossed color={theme.primary} size={24} />
+                <Text
+                  className="text-xl font-semibold"
+                  style={{ color: theme.text }}
+                >
+                  Categories
+                </Text>
+              </View>
+            </View>
+
+            {isLoading ? (
+              <CategoriesSkeleton />
+            ) : (
+              <FlatList
+                data={categories}
+                renderItem={renderCategoryChip}
+                keyExtractor={keyExtractor}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{
+                  paddingHorizontal: 24,
+                }}
+              />
+            )}
+          </View>
 
           {/* Popular Near You Section */}
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <View style={styles.sectionTitleContainer}>
+          <View className="pb-8 md:pb-10">
+            <View className="flex-row justify-between items-center px-6 mb-4 mt-2 md:px-8">
+              <View className="flex-row items-center gap-3">
                 <MapPinHouse color={theme.primary} size={24} />
-                <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                <Text
+                  className="text-xl font-semibold"
+                  style={{ color: theme.text }}
+                >
                   Popular Near You
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={() => router.push('/(tabs)/categories')}
               >
-                <Text style={[styles.seeAllText, { color: theme.primary }]}>
+                <Text
+                  className="text-sm font-inter-semibold"
+                  style={{ color: theme.primary }}
+                >
                   See All →
                 </Text>
               </TouchableOpacity>
@@ -745,7 +851,9 @@ export default function HomeScreen(): JSX.Element {
                 data={nearYouOffers}
                 keyExtractor={keyExtractor}
                 renderItem={renderNearYouCard}
-                contentContainerStyle={styles.nearYouOffersList}
+                contentContainerStyle={{
+                  paddingHorizontal: 24,
+                }}
                 horizontal
                 showsHorizontalScrollIndicator={false}
               />
@@ -753,18 +861,24 @@ export default function HomeScreen(): JSX.Element {
           </View>
 
           {/* Latest Offers Section */}
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <View style={styles.sectionTitleContainer}>
+          <View className="pb-10 md:pb-12">
+            <View className="flex-row justify-between items-center px-6 mb-4 mt-2 md:px-8">
+              <View className="flex-row items-center gap-3">
                 <TrendingUp color={theme.primary} size={24} />
-                <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                  Latest Offers
+                <Text
+                  className="text-xl font-semibold"
+                  style={{ color: theme.text }}
+                >
+                  Trending Offers
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={() => router.push('/(tabs)/categories')}
               >
-                <Text style={[styles.seeAllText, { color: theme.primary }]}>
+                <Text
+                  className="text-sm font-inter-semibold"
+                  style={{ color: theme.primary }}
+                >
                   See All →
                 </Text>
               </TouchableOpacity>
@@ -773,13 +887,15 @@ export default function HomeScreen(): JSX.Element {
             {isLoading ? (
               <OfferGridSkeleton />
             ) : (
-              <View style={styles.offerGrid}>
+              <View className="flex-row flex-wrap px-6 gap-4 md:px-8 lg:gap-6">
                 {filteredOffers
-                  .sort(
-                    (a, b) => (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0)
-                  )
+                  .filter((offer) => !offer.is_featured)
                   .map((offer: Offer) => (
-                    <View key={offer.id} style={styles.offerGridItem}>
+                    <View
+                      key={offer.id}
+                      className="w-[47.5%] md:w-[48%] lg:w-[23%]"
+                      style={{ marginTop: 70 }}
+                    >
                       {renderOfferCard({ item: offer })}
                     </View>
                   ))}
@@ -796,427 +912,3 @@ export default function HomeScreen(): JSX.Element {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  mainGradient: {
-    flex: 1,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.lg,
-  },
-  headerButton: {
-    width: 50,
-    height: 50,
-    borderRadius: borderRadius.xl,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  avatarContainer: {
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 14,
-  },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
-    gap: spacing.sm,
-  },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-    height: 50,
-    paddingHorizontal: spacing.md,
-    borderRadius: borderRadius.xl,
-    borderWidth: 1,
-    gap: spacing.sm,
-  },
-  searchPlaceholder: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-Regular',
-    flex: 1,
-  },
-  greeting: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-SemiBold',
-  },
-  subGreeting: {
-    fontSize: fontSize.sm,
-    fontFamily: 'Inter-Regular',
-    marginTop: 2,
-  },
-  notificationButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-  },
-  notificationDot: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  heroCard: {
-    marginHorizontal: 10,
-    borderRadius: 24,
-    overflow: 'hidden',
-    height: 200,
-    width: HERO_CARD_WIDTH,
-    borderWidth: 1,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    elevation: 8,
-  },
-  heroBackground: {
-    width: '100%',
-    height: '100%',
-    justifyContent: 'flex-end',
-  },
-  heroBackgroundImage: {
-    borderRadius: 24,
-  },
-  heroGradient: {
-    padding: 20,
-    justifyContent: 'flex-end',
-    minHeight: 120,
-  },
-  heroDiscountBadge: {
-    position: 'absolute',
-    top: 16,
-    right: 16,
-    backgroundColor: '#FF3B30',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
-  },
-  heroDiscountText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  heroTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    marginBottom: 12,
-  },
-  heroInfo: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 16,
-  },
-  heroInfoItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  heroInfoText: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  section: {
-    paddingBottom: spacing.xl,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    marginBottom: spacing.md,
-    marginTop: spacing.sm,
-  },
-  sectionTitleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  sectionTitle: {
-    fontSize: fontSize.xl,
-    fontFamily: 'Inter-Bold',
-  },
-  seeAllText: {
-    fontSize: fontSize.sm,
-    fontFamily: 'Inter-SemiBold',
-  },
-  categoryChipsList: {
-    paddingHorizontal: spacing.lg,
-    gap: spacing.sm,
-    marginBottom: spacing.lg,
-  },
-  featuredOffersList: {
-    paddingHorizontal: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  nearYouOffersList: {
-    paddingHorizontal: spacing.lg,
-    gap: spacing.md,
-  },
-  categoryChip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 20,
-    borderWidth: 1,
-  },
-  categoryChipContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  categoryImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-  },
-  categoryChipText: {
-    fontSize: fontSize.sm,
-    fontFamily: 'Inter-SemiBold',
-  },
-  offerGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingHorizontal: spacing.lg,
-    gap: spacing.md,
-  },
-  offerGridItem: {
-    width: '47.5%',
-  },
-  offerCard: {
-    borderRadius: 20,
-    overflow: 'visible',
-    borderWidth: 1,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 6,
-    marginTop: 70,
-  },
-  nearyouCard: {
-    width: 280,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderRadius: 16,
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 5,
-  },
-  nearyouImage: {
-    width: '100%',
-    height: 160,
-  },
-  nearyouGradient: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 160,
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
-    padding: 12,
-  },
-  nearyouBadge: {
-    backgroundColor: '#FF3B30',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 10,
-  },
-  nearyouBadgeText: {
-    color: '#fff',
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  nearyouContent: {
-    padding: 14,
-  },
-  nearyouHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  nearyouTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    flex: 1,
-    marginRight: 8,
-  },
-  ratingPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  ratingPillText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  nearyouDetails: {
-    marginBottom: 10,
-  },
-  nearyouDetailItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 4,
-  },
-  nearyouDetailText: {
-    fontSize: 13,
-    fontWeight: '500',
-    flex: 1,
-  },
-  nearyouFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(0,0,0,0.05)',
-  },
-  priceRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  imageContainer: {
-    position: 'absolute',
-    top: -65,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    zIndex: 10,
-  },
-  offerImage: {
-    width: 130,
-    height: 130,
-    borderRadius: 65,
-    borderWidth: 4,
-  },
-  offerImageBadge: {
-    position: 'absolute',
-    top: 0,
-    right: '28%',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
-  },
-  offerImageBadgeText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  offerCardContent: {
-    padding: spacing.md,
-    paddingTop: 70,
-    gap: 8,
-  },
-  offerHeader: {
-    marginBottom: 4,
-  },
-  offerTitle: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-Bold',
-    minHeight: 40,
-  },
-  ratingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  ratingText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  metaRow: {
-    marginBottom: 4,
-  },
-  metaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  restaurantText: {
-    fontSize: fontSize.xs,
-    fontFamily: 'Inter-Medium',
-    flex: 1,
-  },
-  offerFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  originalPrice: {
-    fontSize: fontSize.xs,
-    fontFamily: 'Inter-Regular',
-    textDecorationLine: 'line-through',
-  },
-  discountedPrice: {
-    fontSize: fontSize.lg,
-    fontFamily: 'Inter-Bold',
-  },
-  // Skeleton Styles
-  heroSkeletonContainer: {
-    paddingHorizontal: spacing.lg,
-    marginBottom: spacing.lg,
-  },
-  heroSkeleton: {
-    width: '100%',
-  },
-  categorySkeletonContainer: {
-    paddingHorizontal: spacing.lg,
-    marginBottom: spacing.lg,
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  categorySkeleton: {
-    flexDirection: 'row',
-  },
-  nearYouSkeletonContainer: {
-    paddingHorizontal: spacing.lg,
-  },
-  nearYouSkeleton: {
-    flexDirection: 'row',
-  },
-  offerGridSkeleton: {
-    paddingHorizontal: spacing.lg,
-  },
-  gridSkeletonRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-});

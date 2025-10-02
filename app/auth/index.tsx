@@ -2,11 +2,11 @@ import React from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   TouchableOpacity,
   Image,
   Dimensions,
   Animated,
+  ColorValue,
 } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -73,8 +73,12 @@ export default function AuthScreen() {
       ])
     ).start();
 
-    // Button slide-up animations with stagger
-    const animateButton = (slideAnim, opacityAnim, delay) => {
+    // Button slide-up animations
+    const animateButton = (
+      slideAnim: Animated.AnimatedValue | Animated.AnimatedValueXY,
+      opacityAnim: Animated.AnimatedValue | Animated.AnimatedValueXY,
+      delay: number
+    ) => {
       Animated.parallel([
         Animated.timing(slideAnim, {
           toValue: 0,
@@ -97,108 +101,95 @@ export default function AuthScreen() {
     animateButton(button4SlideAnim, button4OpacityAnim, 750);
   }, []);
 
-  const accentGradient = isDark
+  const accentGradient: [ColorValue, ColorValue, ColorValue] = isDark
     ? ['#8B5CF6', '#EC4899', '#F59E0B']
     : ['#7C3AED', '#DB2777', '#F59E0B'];
-  const gradientColors = isDark
-    ? ['rgba(15, 23, 42, 1)', 'rgba(33, 42, 54,1)']
-    : ['rgba(250, 250, 250, 1)', 'rgba(226, 232, 240, 1)'];
+  const gradientColors: [ColorValue, ColorValue] = isDark
+    ? ['rgba(15,23,42,1)', 'rgba(33,42,54,1)']
+    : ['rgba(250,250,250,1)', 'rgba(226,232,240,1)'];
 
   return (
-    <LinearGradient colors={gradientColors} style={styles.container}>
+    <LinearGradient colors={gradientColors} className="flex-1">
       {/* Animated Background Orbs */}
-      <View style={styles.orbContainer}>
+      <View className="absolute inset-0 overflow-hidden">
         <Animated.View
-          style={[
-            styles.orb,
-            styles.orb1,
-            {
-              transform: [{ scale: pulseAnim }],
-              backgroundColor: isDark ? '#8B5CF680' : '#7C3AED40',
-            },
-          ]}
+          style={{
+            transform: [{ scale: pulseAnim }],
+            backgroundColor: isDark ? '#8B5CF680' : '#7C3AED40',
+          }}
+          className="absolute w-[300px] h-[300px] rounded-full opacity-60 -top-24 -right-12"
         />
         <Animated.View
-          style={[
-            styles.orb,
-            styles.orb2,
-            {
-              transform: [{ scale: pulseAnim }],
-              backgroundColor: isDark ? '#EC489980' : '#DB277740',
-            },
-          ]}
+          style={{
+            transform: [{ scale: pulseAnim }],
+            backgroundColor: isDark ? '#EC489980' : '#DB277740',
+          }}
+          className="absolute w-[250px] h-[250px] rounded-full opacity-60 -bottom-24 -left-20"
         />
         <Animated.View
-          style={[
-            styles.orb,
-            styles.orb3,
-            {
-              transform: [{ scale: pulseAnim }],
-              backgroundColor: isDark ? '#F59E0B80' : '#F59E0B40',
-            },
-          ]}
+          style={{
+            transform: [{ scale: pulseAnim }],
+            backgroundColor: isDark ? '#F59E0B80' : '#F59E0B40',
+            top: height * 0.4,
+          }}
+          className="absolute w-[200px] h-[200px] rounded-full opacity-60 -right-16"
         />
       </View>
 
-      <View style={styles.content}>
-        {/* Hero Section */}
-        <View style={styles.header}>
-          <View style={styles.logoContainer}>
+      <View
+        className="flex-1 justify-between px-6 pb-10"
+        style={{ paddingTop: height * 0.12 }}
+      >
+        {/* Header */}
+        <View className="items-center">
+          <View className="mb-8 shadow-lg shadow-black/30">
             <LinearGradient
-              style={styles.logoGradientContainer}
+              style={{ borderRadius: 12 }}
               colors={accentGradient}
             >
               <Image
                 source={images.logo}
-                style={styles.logo}
+                className="w-32 h-32"
                 resizeMode="contain"
               />
             </LinearGradient>
           </View>
 
-          <View style={styles.titleContainer}>
+          <View className="items-center mb-4">
             <Text
-              style={[styles.title, { color: isDark ? '#FFFFFF' : '#0F172A' }]}
+              className="text-4xl font-bold text-center leading-[44px]"
+              style={{ color: isDark ? '#FFFFFF' : '#0F172A' }}
             >
               Welcome to{'\n'}
             </Text>
             <MaskedView
               maskElement={
-                <Text style={[styles.title, styles.gradientText]}>
-                  FoodDeals
-                </Text>
+                <Text className="text-4xl font-bold">FoodDeals</Text>
               }
             >
               <LinearGradient
                 colors={accentGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
-                style={styles.gradientTextContainer}
               >
-                <Text
-                  style={[styles.title, styles.gradientText, { opacity: 0 }]}
-                >
-                  FoodDeals
-                </Text>
+                <Text className="text-4xl font-bold opacity-0">FoodDeals</Text>
               </LinearGradient>
             </MaskedView>
           </View>
 
-          <View style={styles.subtitleContainer}>
+          <View className="flex-row items-center gap-2">
             <Sparkles color={isDark ? '#A78BFA' : '#7C3AED'} size={16} />
             <Text
-              style={[
-                styles.subtitle,
-                { color: isDark ? '#CBD5E1' : '#475569' },
-              ]}
+              className="text-base font-medium text-center"
+              style={{ color: isDark ? '#CBD5E1' : '#475569' }}
             >
               Discover exclusive deals & save big
             </Text>
           </View>
         </View>
 
-        {/* Auth Buttons with Slide Animations */}
-        <View style={styles.authButtons}>
+        {/* Buttons */}
+        <View className="gap-3.5">
           {/* Phone Button */}
           <Animated.View
             style={{
@@ -209,17 +200,19 @@ export default function AuthScreen() {
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() => router.push('/auth/phone-login')}
+              className="rounded-lg"
             >
               <LinearGradient
                 colors={accentGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
-                style={styles.primaryButton}
+                className="flex-row items-center justify-center px-6 py-4 gap-3 shadow-lg"
+                style={{ borderRadius: 16 }} // Tailwind 'rounded-xl' = 16
               >
-                <View style={styles.iconContainer}>
+                <View className="w-10 h-10 rounded-lg items-center justify-center">
                   <Phone color="#FFFFFF" size={22} strokeWidth={2.5} />
                 </View>
-                <Text style={styles.primaryButtonText}>
+                <Text className="text-white text-lg font-semibold text-center flex-1">
                   Continue with Phone
                 </Text>
               </LinearGradient>
@@ -233,34 +226,27 @@ export default function AuthScreen() {
               transform: [{ translateY: button2SlideAnim }],
             }}
           >
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => console.log('Google sign in')}
-            >
+            <TouchableOpacity activeOpacity={0.8}>
               <BlurView
                 intensity={isDark ? 30 : 80}
                 tint={isDark ? 'dark' : 'light'}
-                style={[
-                  styles.glassButton,
-                  {
-                    backgroundColor: isDark ? '#FFFFFF15' : '#FFFFFF80',
-                    borderColor: isDark ? '#FFFFFF20' : '#00000010',
-                  },
-                ]}
+                className="flex-row items-center justify-center px-6 py-4 rounded-xl gap-3 border overflow-hidden"
+                style={{
+                  backgroundColor: isDark ? '#FFFFFF15' : '#FFFFFF80',
+                  borderColor: isDark ? '#FFFFFF20' : '#00000010',
+                }}
               >
                 <View
-                  style={[
-                    styles.iconContainer,
-                    { backgroundColor: isDark ? '#FFFFFF15' : '#FFFFFF' },
-                  ]}
+                  className="w-10 h-10 rounded-lg items-center justify-center"
+                  style={{
+                    backgroundColor: isDark ? '#FFFFFF15' : '#FFFFFF',
+                  }}
                 >
                   <GoogleLogo size={22} />
                 </View>
                 <Text
-                  style={[
-                    styles.glassButtonText,
-                    { color: isDark ? '#FFFFFF' : '#1F2937' },
-                  ]}
+                  className="text-lg font-semibold text-center flex-1"
+                  style={{ color: isDark ? '#FFFFFF' : '#1F2937' }}
                 >
                   Continue with Google
                 </Text>
@@ -275,26 +261,21 @@ export default function AuthScreen() {
               transform: [{ translateY: button3SlideAnim }],
             }}
           >
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => console.log('Apple sign in')}
-            >
+            <TouchableOpacity activeOpacity={0.8}>
               <BlurView
                 intensity={isDark ? 30 : 80}
                 tint={isDark ? 'dark' : 'light'}
-                style={[
-                  styles.glassButton,
-                  {
-                    backgroundColor: isDark ? '#FFFFFF15' : '#FFFFFF80',
-                    borderColor: isDark ? '#FFFFFF20' : '#00000010',
-                  },
-                ]}
+                className="flex-row items-center justify-center px-6 py-4 rounded-xl gap-3 border overflow-hidden"
+                style={{
+                  backgroundColor: isDark ? '#FFFFFF15' : '#FFFFFF80',
+                  borderColor: isDark ? '#FFFFFF20' : '#00000010',
+                }}
               >
                 <View
-                  style={[
-                    styles.iconContainer,
-                    { backgroundColor: isDark ? '#FFFFFF15' : '#FFFFFF' },
-                  ]}
+                  className="w-10 h-10 rounded-lg items-center justify-center"
+                  style={{
+                    backgroundColor: isDark ? '#FFFFFF15' : '#FFFFFF',
+                  }}
                 >
                   <Apple
                     color={isDark ? '#FFFFFF' : '#1F2937'}
@@ -303,10 +284,8 @@ export default function AuthScreen() {
                   />
                 </View>
                 <Text
-                  style={[
-                    styles.glassButtonText,
-                    { color: isDark ? '#FFFFFF' : '#1F2937' },
-                  ]}
+                  className="text-lg font-semibold text-center flex-1"
+                  style={{ color: isDark ? '#FFFFFF' : '#1F2937' }}
                 >
                   Continue with Apple
                 </Text>
@@ -322,15 +301,13 @@ export default function AuthScreen() {
             }}
           >
             <TouchableOpacity
-              style={styles.skipButton}
+              className="items-center justify-center py-4 mt-2"
               onPress={() => router.replace('/(tabs)')}
               activeOpacity={0.7}
             >
               <Text
-                style={[
-                  styles.skipButtonText,
-                  { color: isDark ? '#94A3B8' : '#64748B' },
-                ]}
+                className="text-sm font-medium"
+                style={{ color: isDark ? '#94A3B8' : '#64748B' }}
               >
                 Skip for now
               </Text>
@@ -339,31 +316,26 @@ export default function AuthScreen() {
         </View>
 
         {/* Footer */}
-        <View style={styles.footer}>
+        <View className="items-center gap-4">
           <View
-            style={[
-              styles.divider,
-              { backgroundColor: isDark ? '#FFFFFF15' : '#00000010' },
-            ]}
+            className="w-16 h-1 rounded-sm"
+            style={{ backgroundColor: isDark ? '#FFFFFF15' : '#00000010' }}
           />
           <Text
-            style={[styles.terms, { color: isDark ? '#64748B' : '#94A3B8' }]}
+            className="text-xs text-center leading-5"
+            style={{ color: isDark ? '#64748B' : '#94A3B8' }}
           >
             By continuing, you agree to our{' '}
             <Text
-              style={[
-                styles.termsLink,
-                { color: isDark ? '#A78BFA' : '#7C3AED' },
-              ]}
+              className="font-semibold"
+              style={{ color: isDark ? '#A78BFA' : '#7C3AED' }}
             >
               Terms
             </Text>{' '}
             &{' '}
             <Text
-              style={[
-                styles.termsLink,
-                { color: isDark ? '#A78BFA' : '#7C3AED' },
-              ]}
+              className="font-semibold"
+              style={{ color: isDark ? '#A78BFA' : '#7C3AED' }}
             >
               Privacy Policy
             </Text>
@@ -373,168 +345,3 @@ export default function AuthScreen() {
     </LinearGradient>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  orbContainer: {
-    ...StyleSheet.absoluteFillObject,
-    overflow: 'hidden',
-  },
-  orb: {
-    position: 'absolute',
-    borderRadius: 9999,
-    opacity: 0.6,
-  },
-  orb1: {
-    width: 300,
-    height: 300,
-    top: -100,
-    right: -50,
-  },
-  orb2: {
-    width: 250,
-    height: 250,
-    bottom: 100,
-    left: -80,
-  },
-  orb3: {
-    width: 200,
-    height: 200,
-    top: height * 0.4,
-    right: -60,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 24,
-    paddingTop: height * 0.12,
-    paddingBottom: 40,
-    justifyContent: 'space-between',
-  },
-  header: {
-    alignItems: 'center',
-  },
-  logoContainer: {
-    marginBottom: 32,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 24,
-    elevation: 12,
-  },
-  logoGradientContainer: {
-    borderRadius: 32,
-  },
-  logoGradient: {
-    padding: 20,
-    borderRadius: 32,
-  },
-  logo: {
-    width: 120,
-    height: 120,
-  },
-  titleContainer: {
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 36,
-    fontFamily: 'Inter-Bold',
-    textAlign: 'center',
-    lineHeight: 44,
-  },
-  gradientText: {
-    fontSize: 36,
-    fontFamily: 'Inter-Bold',
-  },
-  gradientTextContainer: {
-    paddingVertical: 2,
-  },
-  subtitleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  subtitle: {
-    fontSize: 16,
-    fontFamily: 'Inter-Medium',
-    textAlign: 'center',
-  },
-  authButtons: {
-    gap: 14,
-  },
-  primaryButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 18,
-    paddingHorizontal: 24,
-    borderRadius: 16,
-    gap: 12,
-    shadowColor: '#8B5CF6',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 16,
-    elevation: 8,
-  },
-  iconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontSize: 17,
-    fontFamily: 'Inter-SemiBold',
-    flex: 1,
-    textAlign: 'center',
-  },
-  glassButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 18,
-    paddingHorizontal: 24,
-    borderRadius: 16,
-    gap: 12,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  glassButtonText: {
-    fontSize: 17,
-    fontFamily: 'Inter-SemiBold',
-    flex: 1,
-    textAlign: 'center',
-  },
-  skipButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 16,
-    marginTop: 8,
-  },
-  skipButtonText: {
-    fontSize: 15,
-    fontFamily: 'Inter-Medium',
-  },
-  footer: {
-    alignItems: 'center',
-    gap: 16,
-  },
-  divider: {
-    width: 60,
-    height: 4,
-    borderRadius: 2,
-  },
-  terms: {
-    fontSize: 13,
-    fontFamily: 'Inter-Regular',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  termsLink: {
-    fontFamily: 'Inter-SemiBold',
-  },
-});

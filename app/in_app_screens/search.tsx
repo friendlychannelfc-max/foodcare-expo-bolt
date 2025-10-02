@@ -104,7 +104,9 @@ export default function SearchScreen() {
             styles.resultCard,
             { backgroundColor: theme.card, borderColor: theme.border },
           ]}
-          onPress={() => router.push(`/offer-details?id=${item.id}`)}
+          onPress={() =>
+            router.push(`/in_app_screens/offer-details?id=${item.id}`)
+          }
         >
           <Image source={item.image_url} style={styles.resultImage} />
           <View style={styles.resultContent}>

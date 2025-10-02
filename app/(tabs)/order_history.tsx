@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   TouchableOpacity,
   ScrollView,
   TextInput,
@@ -25,7 +24,6 @@ import {
 import { useTheme } from '@/hooks/useTheme';
 import { useAlert } from '@/providers/AlertProvider';
 import { CartItem, Order } from '@/types/appTypes';
-import { spacing, borderRadius, fontSize, shadows } from '@/constants/theme';
 import OrderCancelModal from '@/components/OrderCancelModal';
 import { formatDateTime } from '@/utils/formatters';
 import { MotiView } from 'moti';
@@ -50,10 +48,6 @@ export default function OrderHistoryScreen() {
   const [statusFilter, setStatusFilter] = useState<
     'all' | 'pending' | 'completed' | 'cancelled'
   >('all');
-
-  useEffect(() => {
-    fetchOrders();
-  }, []);
 
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
@@ -87,14 +81,16 @@ export default function OrderHistoryScreen() {
     setConfirmCancelModal(false);
     setSelectedOrder(null);
   }
+
   const HeroSkeleton = () => (
-    <MotiView style={styles.heroSkeletonContainer}>
+    <MotiView className="px-6 mb-6 items-center md:px-8">
       <Skeleton
         colorMode={colorMode}
         radius={24}
         height={200}
         width={HERO_CARD_WIDTH}
       />
+      <View className="h-10 my-5" />
       <Skeleton
         colorMode={colorMode}
         radius={24}
@@ -106,238 +102,219 @@ export default function OrderHistoryScreen() {
 
   const renderOrder = (order: Order) => (
     <View
-      style={[
-        styles.orderCard,
-        {
-          backgroundColor: theme.card,
-          borderColor: theme.border,
-        },
-        shadows.md,
-      ]}
-      key={order.id}
+      className="rounded-2xl border bg-card p-4 shadow-sm mb-4 md:p-6 lg:mb-6"
+      style={{
+        backgroundColor: theme.card,
+        borderColor: theme.border,
+      }}
     >
-      {/* Order Header */}
-      <View style={styles.orderHeader}>
-        <View style={styles.orderHeaderLeft}>
+      {/* Order Header - Compact */}
+      <View className="flex-row justify-between items-start mb-3 md:mb-4">
+        <View className="flex-row items-center gap-3">
           <View
-            style={[styles.iconBadge, { backgroundColor: theme.successLight }]}
+            className="w-8 h-8 rounded-full items-center justify-center md:w-10 md:h-10"
+            style={{ backgroundColor: theme.successLight }}
           >
-            <CheckCircle color={theme.success} size={20} />
+            <CheckCircle
+              color={theme.success}
+              size={16}
+              className="md:w-5 md:h-5"
+            />
           </View>
-          <View style={styles.orderHeaderText}>
-            <Text style={[styles.orderIdLabel, { color: theme.textSecondary }]}>
-              Order ID
+          <View>
+            <Text
+              className="text-xs font-inter-medium opacity-60 md:text-sm"
+              style={{ color: theme.textSecondary }}
+            >
+              Order #{order.id}
             </Text>
-            <Text style={[styles.orderId, { color: theme.text }]}>
-              #{order.id}
+            <Text
+              className="text-sm font-inter-semibold mt-0.5 md:text-base"
+              style={{ color: theme.text }}
+            >
+              {order.customerName}
             </Text>
           </View>
         </View>
-        <View style={[{ gap: 6 }]}>
+
+        <View className="flex-row gap-2">
           <TouchableOpacity
-            onPress={() => {
-              handleOrderRemove(order.id);
-            }}
-            style={[styles.removeButton, { backgroundColor: theme.errorLight }]}
+            onPress={() => handleOrderRemove(order.id)}
+            className="w-8 h-8 rounded-lg items-center justify-center md:w-9 md:h-9"
+            style={{ backgroundColor: theme.errorLight }}
           >
-            <Trash2 color={theme.error} size={18} />
+            <Trash2 color={theme.error} size={14} className="md:w-4 md:h-4" />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => {
               setSelectedOrder(order);
               setConfirmCancelModal(true);
             }}
-            style={[
-              styles.removeButton,
-              { backgroundColor: theme.warningLight },
-            ]}
+            className="w-8 h-8 rounded-lg items-center justify-center md:w-9 md:h-9"
+            style={{ backgroundColor: theme.warningLight }}
           >
-            <CircleSlash2 color={theme.warning} size={18} />
+            <CircleSlash2
+              color={theme.warning}
+              size={14}
+              className="md:w-4 md:h-4"
+            />
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Customer Info Section */}
-      <View style={[styles.section, { borderTopColor: theme.borderLight }]}>
-        <View style={styles.infoRow}>
-          <View
-            style={[styles.infoIcon, { backgroundColor: theme.primaryLight }]}
+      {/* Compact Info Grid */}
+      <View className="flex-row flex-wrap gap-2 mb-3 md:gap-3 md:mb-4">
+        <View className="flex-row items-center gap-1.5 px-2 py-1 rounded-lg bg-primary/10 md:px-3 md:py-1.5">
+          <Phone
+            color={theme.primary}
+            size={12}
+            className="md:w-3.5 md:h-3.5"
+          />
+          <Text
+            className="text-xs font-inter-medium md:text-sm"
+            style={{ color: theme.textSecondary }}
           >
-            <User color={theme.primaryDark} size={16} />
-          </View>
-          <Text style={[styles.infoText, { color: theme.text }]}>
-            {order.customerName}
-          </Text>
-        </View>
-
-        <View style={styles.infoRow}>
-          <View
-            style={[styles.infoIcon, { backgroundColor: theme.primaryLight }]}
-          >
-            <Phone color={theme.primaryDark} size={16} />
-          </View>
-          <Text style={[styles.infoText, { color: theme.textSecondary }]}>
             {order.customerPhone}
           </Text>
         </View>
 
         {order.pickupTime && (
-          <View style={styles.infoRow}>
-            <View
-              style={[styles.infoIcon, { backgroundColor: theme.infoLight }]}
+          <View className="flex-row items-center gap-1.5 px-2 py-1 rounded-lg bg-info/10 md:px-3 md:py-1.5">
+            <Clock color={theme.info} size={12} className="md:w-3.5 md:h-3.5" />
+            <Text
+              className="text-xs font-inter-medium md:text-sm"
+              style={{ color: theme.textSecondary }}
             >
-              <Clock color={theme.info} size={16} />
-            </View>
-            <Text style={[styles.infoText, { color: theme.textSecondary }]}>
               {order.pickupTime}
             </Text>
           </View>
         )}
 
-        {order.specialInstructions && (
-          <View style={[styles.infoRow, styles.specialInstructionsRow]}>
-            <View
-              style={[styles.infoIcon, { backgroundColor: theme.warningLight }]}
-            >
-              <MessageSquare color={theme.warning} size={16} />
-            </View>
-            <Text
-              style={[
-                styles.specialInstructionsText,
-                { color: theme.textSecondary },
-              ]}
-              numberOfLines={2}
-            >
-              {order.specialInstructions}
-            </Text>
-          </View>
-        )}
+        <View className="flex-row items-center gap-1.5 px-2 py-1 rounded-lg bg-primary/10 md:px-3 md:py-1.5">
+          <CalendarClock
+            color={theme.primary}
+            size={12}
+            className="md:w-3.5 md:h-3.5"
+          />
+          <Text
+            className="text-xs font-inter-medium md:text-sm"
+            style={{ color: theme.textSecondary }}
+          >
+            {formatDateTime(order.createdAt)}
+          </Text>
+        </View>
       </View>
 
-      {/* Offers Section */}
-      <View style={[styles.section, { borderTopColor: theme.borderLight }]}>
-        <View style={styles.sectionHeader}>
-          <Package color={theme.primary} size={18} />
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>
-            Order Items
-          </Text>
-          <View
-            style={[styles.itemBadge, { backgroundColor: theme.primaryLight }]}
+      {/* Status Badge */}
+      <View className="mb-3 md:mb-4">
+        <View
+          className="w-full py-2 rounded-xl items-center justify-center md:py-3"
+          style={{
+            backgroundColor:
+              order.status === 'pending' || order.status === 'cancelled'
+                ? theme.warning + '20'
+                : theme.success,
+          }}
+        >
+          <Text
+            className="text-sm font-semibold capitalize md:text-sm"
+            style={{
+              color: theme.text,
+            }}
           >
-            <Text style={[styles.itemBadgeText, { color: theme.primaryDark }]}>
-              {order.offers.length}
-            </Text>
-          </View>
+            {order.status}
+          </Text>
         </View>
-        <View style={[{ gap: 5 }]}>
-          {order.offers.map((item: CartItem) => (
+      </View>
+
+      {/* Order Items - Compact */}
+      <View className="mb-3 md:mb-4">
+        <View className="flex-row items-center gap-2 mb-2 md:mb-3">
+          <Package color={theme.primary} size={16} className="md:w-5 md:h-5" />
+          <Text
+            className="text-sm font-inter-semibold flex-1 md:text-base"
+            style={{ color: theme.text }}
+          >
+            Items ({order.offers.length})
+          </Text>
+        </View>
+
+        <View className="gap-1.5 md:gap-2">
+          {order.offers.slice(0, 3).map((item: CartItem) => (
             <View
               key={item.id}
-              style={[styles.offerItem, { borderColor: theme.border }]}
+              className="flex-row justify-between items-center py-1.5 px-2 rounded-lg border md:py-2 md:px-3"
+              style={{ borderColor: theme.border }}
             >
-              <View style={styles.offerInfo}>
+              <View className="flex-1">
                 <Text
-                  style={[styles.offerTitle, { color: theme.text }]}
+                  className="text-xs font-inter-medium mb-0.5 md:text-sm"
+                  style={{ color: theme.text }}
                   numberOfLines={1}
                 >
                   {item.offer.title}
                 </Text>
                 <Text
-                  style={[styles.offerQuantity, { color: theme.textTertiary }]}
+                  className="text-xs font-inter-regular md:text-sm"
+                  style={{ color: theme.textSecondary }}
                 >
-                  Qty: {item.quantity || 1}
-                </Text>
-              </View>
-              <View
-                style={[
-                  styles.priceTag,
-                  { backgroundColor: theme.primaryLight },
-                ]}
-              >
-                <Text style={[styles.offerPrice, { color: theme.primaryDark }]}>
-                  ${item.offer.discounted_price.toFixed(2)}
+                  Qty: {item.quantity || 1} • $
+                  {item.offer.discounted_price.toFixed(2)}
                 </Text>
               </View>
             </View>
           ))}
-        </View>
-      </View>
 
-      <View style={[{ flexDirection: 'row', gap: 5 }]}>
-        <View
-          style={[
-            styles.section,
-            {
-              borderTopColor: theme.borderLight,
-              flex: 0.5,
-            },
-          ]}
-        >
-          <View style={[styles.sectionHeader, { flexDirection: 'column' }]}>
-            <CalendarClock color={theme.primaryDark} size={18} />
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>
-              Ordered At
-            </Text>
-            <View
-              style={[
-                styles.itemBadge,
-                { backgroundColor: theme.primaryLight },
-              ]}
-            >
-              <Text style={[styles.itemBadgeText, { color: theme.text }]}>
-                {formatDateTime(order.createdAt)}
-              </Text>
-            </View>
-          </View>
-        </View>
-        <View
-          style={[
-            styles.section,
-            { borderTopColor: theme.borderLight, flex: 0.5 },
-          ]}
-        >
-          <View style={[styles.sectionHeader, { flexDirection: 'column' }]}>
-            <CalendarClock color={theme.primary} size={18} />
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>
-              Status
-            </Text>
-            <View
-              style={[
-                styles.itemBadge,
-                { width: '100%', height: 40 },
-                order.status === 'pending' || order.status === 'cancelled'
-                  ? { backgroundColor: theme.warning }
-                  : { backgroundColor: theme.primaryLight },
-              ]}
-            >
+          {order.offers.length > 3 && (
+            <View className="py-1.5 px-2 rounded-lg bg-primary/5 md:py-2 md:px-3">
               <Text
-                style={[
-                  styles.itemBadgeText,
-                  { color: theme.text, textAlignVertical: 'center' },
-                ]}
+                className="text-xs font-inter-medium text-center md:text-sm"
+                style={{ color: theme.primary }}
               >
-                {order.status}
+                +{order.offers.length - 3} more items
               </Text>
             </View>
-          </View>
+          )}
         </View>
       </View>
 
-      {/* Total Section */}
-      <View
-        style={[
-          styles.totalSection,
-          { backgroundColor: theme.primaryLight + '10' },
-        ]}
-      >
-        <View style={styles.totalRow}>
-          <Text style={[styles.totalLabel, { color: theme.textSecondary }]}>
-            Total Amount
-          </Text>
-          <Text style={[styles.totalAmount, { color: theme.text }]}>
-            ${order.total.toFixed(2)}
-          </Text>
+      {/* Special Instructions (if any) */}
+      {order.specialInstructions && (
+        <View className="mb-3 p-2 rounded-lg bg-warning/5 border border-warning/20 md:p-3 md:mb-4">
+          <View className="flex-row items-start gap-2">
+            <MessageSquare
+              color={theme.warning}
+              size={14}
+              className="mt-0.5 md:w-4 md:h-4"
+            />
+            <Text
+              className="text-xs font-inter-regular flex-1 md:text-sm"
+              style={{ color: theme.textSecondary }}
+              numberOfLines={2}
+            >
+              {order.specialInstructions}
+            </Text>
+          </View>
         </View>
+      )}
+
+      {/* Total Amount - Compact */}
+      <View
+        className="flex-row justify-between items-center py-2 px-3 rounded-xl md:py-3 md:px-4"
+        style={{ backgroundColor: theme.primaryLight + '15' }}
+      >
+        <Text
+          className="text-sm font-inter-semibold md:text-base"
+          style={{ color: theme.textSecondary }}
+        >
+          Total
+        </Text>
+        <Text
+          className="text-lg font-inter-bold md:text-xl"
+          style={{ color: theme.text }}
+        >
+          ${order.total.toFixed(2)}
+        </Text>
       </View>
     </View>
   );
@@ -345,20 +322,12 @@ export default function OrderHistoryScreen() {
   if (isLoading) {
     return (
       <SafeAreaView
-        style={[
-          styles.container,
-          {
-            backgroundColor: theme.background,
-            padding: 30,
-            alignItems: 'center',
-          },
-        ]}
+        className="flex-1 pt-7 items-center px-6 md:px-8 md:pt-8"
+        style={{ backgroundColor: theme.background }}
       >
         <Text
-          style={[
-            styles.title,
-            { color: theme.text, width: '100%', marginBottom: 40 },
-          ]}
+          className="text-4xl font-bold w-full mb-10 md:text-4xl md:mb-12"
+          style={{ color: theme.text }}
         >
           Order History
         </Text>
@@ -369,14 +338,22 @@ export default function OrderHistoryScreen() {
 
   return (
     <SafeAreaView
-      style={[styles.container, { backgroundColor: theme.background }]}
+      className="flex-1 pt-7"
+      style={{ backgroundColor: theme.background }}
     >
-      <View style={styles.header}>
+      {/* Header */}
+      <View className="flex-row justify-between items-center px-6 pb-4 md:px-8 md:pb-6">
         <View>
-          <Text style={[styles.title, { color: theme.text }]}>
+          <Text
+            className="text-4xl mb-1"
+            style={{ color: theme.text, fontWeight: 900 }}
+          >
             Order History
           </Text>
-          <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
+          <Text
+            className="text-sm font-inter-regular md:text-base"
+            style={{ color: theme.textSecondary }}
+          >
             {filteredOrders.length}{' '}
             {filteredOrders.length === 1 ? 'order' : 'orders'} found
           </Text>
@@ -387,34 +364,49 @@ export default function OrderHistoryScreen() {
               clearOrders();
               showAlert('Cleared', 'All orders have been cleared', 'success');
             }}
-            style={[styles.clearButton, { backgroundColor: theme.errorLight }]}
+            className="flex-row items-center px-4 py-2 rounded-xl gap-2 md:px-5 md:py-2.5"
+            style={{ backgroundColor: theme.errorLight }}
           >
-            <Trash2 color={theme.error} size={18} />
-            <Text style={[styles.clearText, { color: theme.error }]}>
+            <Trash2 color={theme.error} size={18} className="md:w-5 md:h-5" />
+            <Text
+              className="text-sm font-inter-semibold md:text-base"
+              style={{ color: theme.error }}
+            >
               Clear All
             </Text>
           </TouchableOpacity>
         )}
       </View>
-      <ScrollView>
+
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 24 }}
+      >
         {/* 🔍 Search + Filter Section */}
-        <View style={styles.searchFilterContainer}>
+        <View className="px-6 mb-4 md:px-8 md:mb-6">
+          {/* Search Bar */}
           <View
-            style={[
-              styles.searchBar,
-              { backgroundColor: theme.backgroundSecondary },
-            ]}
+            className="flex-row items-center rounded-xl px-4 py-2 gap-3 mb-3 md:px-5 md:py-3"
+            style={{ backgroundColor: theme.backgroundSecondary }}
           >
-            <Search color={theme.textSecondary} size={18} />
+            <Search
+              color={theme.textSecondary}
+              size={18}
+              className="md:w-5 md:h-5"
+            />
             <TextInput
-              style={[styles.searchInput, { color: theme.text }]}
+              className="flex-1 text-base font-inter-regular md:text-lg"
+              style={{ color: theme.text }}
               placeholder="Search by ID or customer name..."
               placeholderTextColor={theme.textTertiary}
               value={searchQuery}
               onChangeText={setSearchQuery}
             />
           </View>
-          <View style={styles.filterRow}>
+
+          {/* Filter Buttons */}
+          <View className="flex-row gap-2 flex-wrap md:gap-3">
             {['all', 'pending', 'completed', 'cancelled'].map(
               (status, index) => (
                 <TouchableOpacity
@@ -424,23 +416,17 @@ export default function OrderHistoryScreen() {
                       status as 'all' | 'pending' | 'completed' | 'cancelled'
                     )
                   }
-                  style={[
-                    styles.filterButton,
-                    {
-                      backgroundColor:
-                        statusFilter === status
-                          ? theme.primaryLight
-                          : theme.backgroundSecondary,
-                    },
-                  ]}
+                  className="px-4 py-1.5 rounded-xl md:px-5 md:py-2"
+                  style={{
+                    backgroundColor:
+                      statusFilter === status
+                        ? theme.primaryLight
+                        : theme.backgroundSecondary,
+                  }}
                 >
                   <Text
-                    style={[
-                      styles.filterText,
-                      {
-                        color: theme.text,
-                      },
-                    ]}
+                    className="text-sm font-inter-semibold capitalize md:text-base"
+                    style={{ color: theme.text }}
                   >
                     {status.charAt(0).toUpperCase() + status.slice(1)}
                   </Text>
@@ -450,27 +436,37 @@ export default function OrderHistoryScreen() {
           </View>
         </View>
 
+        {/* Orders List */}
         {filteredOrders.length === 0 ? (
-          <View style={styles.emptyContainer}>
+          <View className="flex-1 justify-center items-center px-8 py-16 md:py-24">
             <View
-              style={[
-                styles.emptyIcon,
-                { backgroundColor: theme.backgroundSecondary },
-              ]}
+              className="w-24 h-24 rounded-3xl justify-center items-center mb-6 md:w-32 md:h-32 md:mb-8"
+              style={{ backgroundColor: theme.backgroundSecondary }}
             >
-              <Package color={theme.textTertiary} size={48} />
+              <Package
+                color={theme.textTertiary}
+                size={48}
+                className="md:w-16 md:h-16"
+              />
             </View>
             {isLoading ? (
-              <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
+              <Text
+                className="text-base font-inter-regular text-center md:text-lg"
+                style={{ color: theme.textSecondary }}
+              >
                 Loading orders...
               </Text>
             ) : (
               <>
-                <Text style={[styles.emptyText, { color: theme.text }]}>
+                <Text
+                  className="text-xl font-inter-semibold mb-2 text-center md:text-2xl"
+                  style={{ color: theme.text }}
+                >
                   No orders found
                 </Text>
                 <Text
-                  style={[styles.emptySubtext, { color: theme.textSecondary }]}
+                  className="text-base font-inter-regular text-center md:text-lg"
+                  style={{ color: theme.textSecondary }}
                 >
                   Try adjusting your search or filter
                 </Text>
@@ -478,13 +474,15 @@ export default function OrderHistoryScreen() {
             )}
           </View>
         ) : (
-          <View style={[styles.ordersContainer]}>
-            {orders.map((order: Order) => {
-              return renderOrder(order);
-            })}
+          <View className="px-6 md:px-8 lg:px-12">
+            {filteredOrders.map((order: Order) => (
+              <View key={order.id}>{renderOrder(order)}</View>
+            ))}
           </View>
         )}
       </ScrollView>
+
+      {/* Cancel Order Modal */}
       {confirmCancelModal && (
         <OrderCancelModal
           visible={confirmCancelModal}
@@ -496,242 +494,3 @@ export default function OrderHistoryScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, paddingTop: 20 },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-  },
-  title: {
-    fontSize: fontSize['3xl'],
-    fontFamily: 'Inter-Bold',
-    marginBottom: spacing.xs,
-  },
-  subtitle: { fontSize: fontSize.sm, fontFamily: 'Inter-Regular' },
-  clearButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.lg,
-    gap: spacing.sm,
-  },
-  clearText: { fontSize: fontSize.sm, fontFamily: 'Inter-SemiBold' },
-
-  // 🔍 Search + Filter
-  searchFilterContainer: {
-    paddingHorizontal: spacing.lg,
-    marginBottom: spacing.md,
-  },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: borderRadius.lg,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  heroSkeletonContainer: {
-    paddingHorizontal: spacing.lg,
-    marginBottom: spacing.lg,
-    gap: 60,
-    alignItems: 'center',
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-Regular',
-  },
-  filterRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
-  },
-  filterButton: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: borderRadius.lg,
-  },
-  filterText: { fontSize: fontSize.sm, fontFamily: 'Inter-SemiBold' },
-  listContent: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.xl,
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.xl,
-  },
-  emptyIcon: {
-    width: 96,
-    height: 96,
-    borderRadius: borderRadius.xxl,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: spacing.lg,
-  },
-  emptyText: {
-    fontSize: fontSize.xl,
-    fontFamily: 'Inter-SemiBold',
-    marginBottom: spacing.xs,
-  },
-  emptySubtext: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-Regular',
-    textAlign: 'center',
-  },
-  ordersContainer: {
-    paddingHorizontal: 20,
-  },
-  orderCard: {
-    borderRadius: borderRadius.xl,
-    borderWidth: 1,
-    marginTop: spacing.md,
-    overflow: 'hidden',
-  },
-  orderHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: spacing.md,
-  },
-  orderHeaderLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    flex: 1,
-  },
-  iconBadge: {
-    width: 44,
-    height: 44,
-    borderRadius: borderRadius.lg,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  orderHeaderText: {
-    flex: 1,
-  },
-  orderIdLabel: {
-    fontSize: fontSize.xs,
-    fontFamily: 'Inter-Regular',
-    marginBottom: 2,
-  },
-  orderId: {
-    fontSize: fontSize.lg,
-    fontFamily: 'Inter-Bold',
-  },
-  removeButton: {
-    width: 36,
-    height: 36,
-    borderRadius: borderRadius.md,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  section: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    borderTopWidth: 1,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-    gap: spacing.sm,
-  },
-  specialInstructionsRow: {
-    alignItems: 'flex-start',
-  },
-  infoIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: borderRadius.md,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  infoText: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-Medium',
-    flex: 1,
-  },
-  specialInstructionsText: {
-    fontSize: fontSize.sm,
-    fontFamily: 'Inter-Regular',
-    flex: 1,
-    lineHeight: 20,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.md,
-    gap: spacing.sm,
-  },
-  sectionTitle: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-SemiBold',
-    flex: 1,
-  },
-  itemBadge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: borderRadius.sm,
-  },
-  itemBadgeText: {
-    fontSize: fontSize.xs,
-    fontFamily: 'Inter-Bold',
-    textAlign: 'center',
-  },
-  offerItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderStyle: 'dashed',
-    paddingHorizontal: spacing.md,
-    borderRadius: borderRadius.md,
-    borderWidth: 1,
-    paddingVertical: spacing.sm,
-  },
-  offerInfo: {
-    flex: 1,
-    marginRight: spacing.md,
-  },
-  offerTitle: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-Medium',
-    marginBottom: 4,
-  },
-  offerQuantity: {
-    fontSize: fontSize.xs,
-    fontFamily: 'Inter-Regular',
-  },
-  priceTag: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.md,
-  },
-  offerPrice: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-Bold',
-  },
-  totalSection: {
-    padding: spacing.md,
-  },
-  totalRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  totalLabel: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-Medium',
-  },
-  totalAmount: {
-    fontSize: fontSize['2xl'],
-    fontFamily: 'Inter-Bold',
-  },
-});

@@ -3,13 +3,12 @@ import {
   View,
   Text,
   TouchableOpacity,
-  StyleSheet,
-  useColorScheme,
   Switch,
   Modal,
   TextInput,
   Vibration,
   ActivityIndicator,
+  ColorValue,
 } from 'react-native';
 import { router } from 'expo-router';
 import { ArrowLeft, Lock, Fingerprint, Shield } from 'lucide-react-native';
@@ -35,7 +34,6 @@ interface ColorTheme {
 }
 
 export default function SetupSecurityScreen(): JSX.Element {
-  const colorScheme = useColorScheme();
   const { setOnboardingComplete } = useAuthStore();
   const {
     biometricEnabled,
@@ -222,15 +220,13 @@ export default function SetupSecurityScreen(): JSX.Element {
     currentPin: string,
     isConfirming: boolean
   ): JSX.Element => (
-    <View style={styles.pinInputContainer}>
+    <View className="items-center w-full">
       <TextInput
-        style={[
-          styles.pinTextInput,
-          {
-            color: theme.text,
-            borderColor: theme.border,
-          },
-        ]}
+        className="w-full h-15 border-2 rounded-xl px-5 font-inter-bold mb-6 text-center tracking-widest"
+        style={{
+          color: theme.text,
+          borderColor: theme.border,
+        }}
         value={currentPin}
         onChangeText={handlePinInput}
         keyboardType="numeric"
@@ -241,78 +237,83 @@ export default function SetupSecurityScreen(): JSX.Element {
         textAlign="center"
         secureTextEntry
       />
-      <View style={styles.pinDotsContainer}>
+      <View className="flex-row gap-4">
         {[0, 1, 2, 3].map((index) => (
           <View
             key={index}
-            style={[
-              styles.pinDot,
-              {
-                backgroundColor:
-                  index < currentPin.length ? theme.primary : theme.border,
-              },
-            ]}
+            className="w-4 h-4 rounded-full"
+            style={{
+              backgroundColor:
+                index < currentPin.length ? theme.primary : theme.border,
+            }}
           />
         ))}
       </View>
     </View>
   );
 
-  const gradientColors = isDark
+  const gradientColors: [ColorValue, ColorValue] = isDark
     ? ['rgba(15, 23, 42, 1)', 'rgba(33, 42, 54,1)']
     : ['rgba(250, 250, 250, 1)', 'rgba(226, 232, 240, 1)'];
 
-  const accentGradient = isDark
+  const accentGradient: [ColorValue, ColorValue] = isDark
     ? ['rgba(244, 208, 63, 1)', 'rgba(245, 158, 11, 1)']
     : ['rgba(244, 208, 63, 1)', 'rgb(247, 177, 57)'];
 
   return (
-    <LinearGradient colors={gradientColors} style={[styles.container]}>
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={styles.backButton}
-        >
+    <LinearGradient colors={gradientColors} className="flex-1 pt-12 md:pt-16">
+      {/* Header */}
+      <View className="flex-row items-center px-6 mb-10 md:px-8 md:mb-12">
+        <TouchableOpacity onPress={() => router.back()} className="mr-4">
           <ArrowLeft color={theme.text} size={24} />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: theme.text }]}>
+        <Text
+          className="text-2xl font-inter-bold"
+          style={{ color: theme.text }}
+        >
           Setup Security
         </Text>
       </View>
 
-      <View style={styles.content}>
-        <LinearGradient colors={accentGradient} style={[styles.iconContainer]}>
+      {/* Content */}
+      <View className="flex-1 px-6 items-center md:px-8">
+        <LinearGradient
+          colors={accentGradient}
+          className="w-20 h-20 rounded-full justify-center items-center mb-8 md:w-24 md:h-24"
+        >
           <Lock color={theme.text} size={45} />
         </LinearGradient>
 
-        <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
+        <Text
+          className="text-base font-inter-regular text-center leading-6 mb-10 md:text-lg md:mb-12"
+          style={{ color: theme.textSecondary }}
+        >
           Choose how you'd like to secure your app
         </Text>
 
-        <View style={styles.optionsContainer}>
+        {/* Options Container */}
+        <View className="w-full gap-4 mb-10 max-w-md md:gap-6 md:mb-12">
+          {/* Biometric Option */}
           <View
-            style={[
-              styles.optionCard,
-              {
-                backgroundColor: theme.card,
-                borderColor: localBiometricEnabled
-                  ? theme.primary
-                  : theme.border,
-                borderWidth: localBiometricEnabled ? 2 : 1,
-              },
-            ]}
+            className="flex-row items-center justify-between p-5 rounded-2xl border md:p-6"
+            style={{
+              backgroundColor: theme.card,
+              borderColor: localBiometricEnabled ? theme.primary : theme.border,
+              borderWidth: localBiometricEnabled ? 2 : 1,
+            }}
           >
-            <View style={styles.optionContent}>
+            <View className="flex-row items-center flex-1">
               <Fingerprint color={theme.primary} size={32} />
-              <View style={styles.optionText}>
-                <Text style={[styles.optionTitle, { color: theme.text }]}>
+              <View className="ml-4 flex-1">
+                <Text
+                  className="text-base font-inter-medium mb-1 md:text-lg"
+                  style={{ color: theme.text }}
+                >
                   {biometricType} Authentication
                 </Text>
                 <Text
-                  style={[
-                    styles.optionDescription,
-                    { color: theme.textSecondary },
-                  ]}
+                  className="text-sm font-inter-regular leading-5 md:text-base"
+                  style={{ color: theme.textSecondary }}
                 >
                   {biometricAvailable
                     ? `Use ${biometricType.toLowerCase()} to unlock the app quickly and securely`
@@ -333,27 +334,27 @@ export default function SetupSecurityScreen(): JSX.Element {
             )}
           </View>
 
+          {/* PIN Option */}
           <View
-            style={[
-              styles.optionCard,
-              {
-                backgroundColor: theme.card,
-                borderColor: localPinEnabled ? theme.primary : theme.border,
-                borderWidth: localPinEnabled ? 2 : 1,
-              },
-            ]}
+            className="flex-row items-center justify-between p-5 rounded-2xl border md:p-6"
+            style={{
+              backgroundColor: theme.card,
+              borderColor: localPinEnabled ? theme.primary : theme.border,
+              borderWidth: localPinEnabled ? 2 : 1,
+            }}
           >
-            <View style={styles.optionContent}>
+            <View className="flex-row items-center flex-1">
               <Shield color={theme.primary} size={32} />
-              <View style={styles.optionText}>
-                <Text style={[styles.optionTitle, { color: theme.text }]}>
+              <View className="ml-4 flex-1">
+                <Text
+                  className="text-base font-inter-medium mb-1 md:text-lg"
+                  style={{ color: theme.text }}
+                >
                   4-Digit PIN Protection
                 </Text>
                 <Text
-                  style={[
-                    styles.optionDescription,
-                    { color: theme.textSecondary },
-                  ]}
+                  className="text-sm font-inter-regular leading-5 md:text-base"
+                  style={{ color: theme.textSecondary }}
                 >
                   Set up a secure 4-digit PIN as a backup or primary security
                   method
@@ -369,15 +370,23 @@ export default function SetupSecurityScreen(): JSX.Element {
           </View>
         </View>
 
+        {/* Continue Button */}
         <TouchableOpacity
-          style={[styles.continueButton, { backgroundColor: theme.primary }]}
+          className="w-full p-4 rounded-xl items-center mb-4 max-w-md md:p-5"
+          style={{ backgroundColor: theme.primary }}
           onPress={handleContinue}
         >
-          <Text style={styles.continueButtonText}>Continue to App</Text>
+          <Text className="text-white text-base font-inter-medium md:text-lg">
+            Continue to App
+          </Text>
         </TouchableOpacity>
 
+        {/* Skip Option */}
         <TouchableOpacity onPress={handleContinue}>
-          <Text style={[styles.skipText, { color: theme.textSecondary }]}>
+          <Text
+            className="text-sm font-inter-medium md:text-base"
+            style={{ color: theme.textSecondary }}
+          >
             Skip for now
           </Text>
         </TouchableOpacity>
@@ -390,14 +399,25 @@ export default function SetupSecurityScreen(): JSX.Element {
         animationType="fade"
         onRequestClose={closePinModal}
       >
-        <View style={[styles.modalOverlay, { backgroundColor: theme.overlay }]}>
-          <View style={[styles.modalContent, { backgroundColor: theme.card }]}>
-            <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>
+        <View
+          className="flex-1 justify-start pt-48 items-center md:pt-56"
+          style={{ backgroundColor: theme.overlay }}
+        >
+          <View
+            className="w-11/12 rounded-2xl p-6 items-center max-w-sm md:w-2/3 md:p-8 lg:max-w-md"
+            style={{ backgroundColor: theme.card }}
+          >
+            {/* Modal Header */}
+            <View className="items-center mb-8">
+              <Text
+                className="text-xl font-inter-bold mb-2 md:text-2xl"
+                style={{ color: theme.text }}
+              >
                 {isConfirmingPin ? 'Confirm Your PIN' : 'Create Your PIN'}
               </Text>
               <Text
-                style={[styles.modalSubtitle, { color: theme.textSecondary }]}
+                className="text-sm font-inter-regular text-center leading-5 md:text-base"
+                style={{ color: theme.textSecondary }}
               >
                 {isConfirmingPin
                   ? 'Enter your PIN again to confirm'
@@ -405,27 +425,24 @@ export default function SetupSecurityScreen(): JSX.Element {
               </Text>
             </View>
 
-            <View style={styles.modalBody}>
+            {/* Modal Body */}
+            <View className="items-center mb-8 w-full">
               {renderPinInput(
                 isConfirmingPin ? confirmPin : pin,
                 isConfirmingPin
               )}
             </View>
 
-            <View style={styles.modalFooter}>
+            {/* Modal Footer */}
+            <View className="flex-row gap-3 w-full">
               <TouchableOpacity
-                style={[
-                  styles.modalButton,
-                  styles.cancelButton,
-                  { borderColor: theme.border },
-                ]}
+                className="flex-1 p-3 rounded-lg border items-center"
+                style={{ borderColor: theme.border }}
                 onPress={closePinModal}
               >
                 <Text
-                  style={[
-                    styles.cancelButtonText,
-                    { color: theme.textSecondary },
-                  ]}
+                  className="text-sm font-inter-medium md:text-base"
+                  style={{ color: theme.textSecondary }}
                 >
                   Cancel
                 </Text>
@@ -433,14 +450,14 @@ export default function SetupSecurityScreen(): JSX.Element {
 
               {isConfirmingPin && (
                 <TouchableOpacity
-                  style={[
-                    styles.modalButton,
-                    styles.backButton,
-                    { backgroundColor: theme.card },
-                  ]}
+                  className="flex-1 p-3 rounded-lg items-center"
+                  style={{ backgroundColor: theme.card }}
                   onPress={handleBackToFirstPin}
                 >
-                  <Text style={[styles.backButtonText, { color: theme.text }]}>
+                  <Text
+                    className="text-sm font-inter-medium md:text-base"
+                    style={{ color: theme.text }}
+                  >
                     Back
                   </Text>
                 </TouchableOpacity>
@@ -452,169 +469,3 @@ export default function SetupSecurityScreen(): JSX.Element {
     </LinearGradient>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingTop: 50,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-    marginBottom: 40,
-  },
-  backButton: {
-    marginRight: 16,
-  },
-  title: {
-    fontSize: 24,
-    fontFamily: 'Inter-Bold',
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 24,
-    alignItems: 'center',
-  },
-  iconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 32,
-  },
-  subtitle: {
-    fontSize: 16,
-    fontFamily: 'Inter-Regular',
-    textAlign: 'center',
-    lineHeight: 24,
-    marginBottom: 40,
-  },
-  optionsContainer: {
-    width: '100%',
-    gap: 16,
-    marginBottom: 40,
-  },
-  optionCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 20,
-    borderRadius: 16,
-  },
-  optionContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  optionText: {
-    marginLeft: 16,
-    flex: 1,
-  },
-  optionTitle: {
-    fontSize: 16,
-    fontFamily: 'Inter-Medium',
-    marginBottom: 4,
-  },
-  optionDescription: {
-    fontSize: 14,
-    fontFamily: 'Inter-Regular',
-    lineHeight: 20,
-  },
-  continueButton: {
-    width: '100%',
-    padding: 18,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  continueButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontFamily: 'Inter-Medium',
-  },
-  skipText: {
-    fontSize: 14,
-    fontFamily: 'Inter-Medium',
-  },
-  // Modal styles
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'flex-start',
-    paddingTop: 200,
-    alignItems: 'center',
-  },
-  modalContent: {
-    width: '85%',
-    borderRadius: 20,
-    padding: 24,
-    alignItems: 'center',
-  },
-  modalHeader: {
-    alignItems: 'center',
-    marginBottom: 32,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontFamily: 'Inter-Bold',
-    marginBottom: 8,
-  },
-  modalSubtitle: {
-    fontSize: 14,
-    fontFamily: 'Inter-Regular',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  modalBody: {
-    alignItems: 'center',
-    marginBottom: 32,
-    width: '100%',
-  },
-  pinInputContainer: {
-    alignItems: 'center',
-    width: '100%',
-  },
-  pinTextInput: {
-    width: '100%',
-    height: 60,
-    borderWidth: 2,
-    borderRadius: 12,
-    paddingHorizontal: 20,
-    fontFamily: 'Inter-Bold',
-    marginBottom: 24,
-    letterSpacing: 8,
-  },
-  pinDotsContainer: {
-    flexDirection: 'row',
-    gap: 16,
-  },
-  pinDot: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-  },
-  modalFooter: {
-    flexDirection: 'row',
-    gap: 12,
-    width: '100%',
-  },
-  modalButton: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  cancelButton: {
-    borderWidth: 1,
-  },
-  cancelButtonText: {
-    fontSize: 14,
-    fontFamily: 'Inter-Medium',
-  },
-
-  backButtonText: {
-    fontSize: 14,
-    fontFamily: 'Inter-Medium',
-  },
-});

@@ -1,12 +1,5 @@
 import React, { useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  Image,
-} from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, Image } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAppStore } from '@/stores/appStore';
 import { useTheme } from '@/hooks/useTheme';
@@ -48,29 +41,41 @@ export default function CategoriesScreen() {
 
   const renderCategoryItem = ({ item: category }: { item: any }) => (
     <TouchableOpacity
-      style={[
-        styles.categoryCard,
-        {
-          shadowColor: theme.shadow,
-          backgroundColor:
-            selectedCategory === category.id ? theme.primaryLight : theme.card,
-          borderColor:
-            selectedCategory === category.id ? theme.primary : theme.border,
-        },
-      ]}
+      className="w-28 h-32 rounded-2xl p-1 border-2"
+      style={{
+        backgroundColor:
+          selectedCategory === category.id ? theme.primaryLight : theme.card,
+        borderColor:
+          selectedCategory === category.id ? theme.primary : theme.border,
+        shadowColor: theme.shadow,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.08,
+        shadowRadius: 4,
+        elevation: 3,
+      }}
       onPress={() =>
         setSelectedCategory(
           selectedCategory === category.id ? null : category.id
         )
       }
+      activeOpacity={0.7}
     >
-      <Image source={category.image_url} style={styles.categoryImage} />
-      <View style={styles.categoryContent}>
-        <Text style={[styles.categoryName, { color: theme.text }]}>
+      <Image
+        source={category.image_url}
+        resizeMode="contain"
+        className="w-full h-16 rounded-lg mb-2"
+      />
+      <View className="flex-1 justify-center">
+        <Text
+          className="text-sm font-bold text-center mb-0.5"
+          style={{ color: theme.text }}
+        >
           {category.name}
         </Text>
         <Text
-          style={[styles.categoryDescription, { color: theme.textSecondary }]}
+          className="text-[10px] text-center leading-3"
+          style={{ color: theme.textSecondary }}
+          numberOfLines={2}
         >
           {category.description}
         </Text>
@@ -80,55 +85,66 @@ export default function CategoriesScreen() {
 
   const renderOfferItem = ({ item: offer }: { item: any }) => (
     <TouchableOpacity
-      style={[
-        styles.offerCard,
-        { backgroundColor: theme.card, borderColor: theme.border },
-      ]}
-      onPress={() => router.push(`/offer-details?id=${offer.id}`)}
+      className="flex-[0.5] rounded-2xl overflow-hidden border m-2"
+      style={{
+        backgroundColor: theme.card,
+        borderColor: theme.border,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.08,
+        shadowRadius: 4,
+        elevation: 3,
+      }}
+      onPress={() =>
+        router.push(`/in_app_screens/offer-details?id=${offer.id}`)
+      }
+      activeOpacity={0.8}
     >
       <LinearGradient
         colors={
-          offer.is_featured ? ['#FFD700', '#FFA500'] : [theme.card, theme.card]
-        } // gold gradient
+          offer.is_featured
+            ? ['rgba(255, 215, 0, 0.8)', 'rgba(255, 165, 0, 0.8)']
+            : [theme.card, theme.card]
+        }
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={{ borderRadius: 20, flex: 1 }}
+        className="flex-1 rounded-xl"
       >
-        <Image source={offer.image_url} style={styles.offerImage} />
-        <View style={styles.discountBadge}>
-          <Text style={styles.discountText}>
+        <Image source={offer.image_url} className="w-full h-28" />
+        <View className="absolute top-2 right-2 bg-[#FF6B35] px-1.5 py-1 rounded">
+          <Text className="text-white text-[10px] font-bold">
             {offer.discount_percentage}% OFF
           </Text>
         </View>
-        <View style={styles.offerContent}>
+        <View className="p-3">
           <Text
-            style={[styles.offerTitle, { color: theme.text }]}
+            className="text-sm font-bold mb-1 leading-[18px]"
+            style={{ color: theme.text }}
             numberOfLines={2}
           >
             {offer.title}
           </Text>
           <Text
-            style={[
-              styles.restaurantName,
-              {
-                color: offer.is_featured ? theme.text : theme.textSecondary,
-              },
-            ]}
+            className="text-xs mb-2"
+            style={{
+              color: offer.is_featured ? theme.text : theme.textSecondary,
+            }}
           >
             {offer.restaurant.name}
           </Text>
-          <View style={styles.priceContainer}>
+          <View className="flex-row items-center gap-2">
             <Text
-              style={[
-                styles.originalPrice,
-                {
-                  color: offer.is_featured ? theme.text : theme.textSecondary,
-                },
-              ]}
+              className="text-xs line-through"
+              style={{
+                color: offer.is_featured ? theme.text : theme.textSecondary,
+              }}
             >
               ${offer.original_price.toFixed(2)}
             </Text>
-            <Text style={[styles.discountedPrice, { color: theme.success }]}>
+            <Text
+              className="text-base font-bold"
+              style={{ color: theme.success }}
+            >
               ${offer.discounted_price.toFixed(2)}
             </Text>
           </View>
@@ -139,56 +155,68 @@ export default function CategoriesScreen() {
 
   return (
     <SafeAreaView
-      style={[styles.container, { backgroundColor: theme.background }]}
+      className="flex-1 pt-5"
+      style={{ backgroundColor: theme.background }}
     >
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: theme.text }]}>Categories</Text>
+      <View className="px-6 pb-6">
+        <Text className="text-3xl font-bold" style={{ color: theme.text }}>
+          Categories
+        </Text>
       </View>
 
       {isLoading && (
-        <View style={styles.loadingContainer}>
-          <Text style={[styles.loadingText, { color: theme.textSecondary }]}>
+        <View className="p-6 items-center">
+          <Text className="text-base" style={{ color: theme.textSecondary }}>
             Loading categories...
           </Text>
         </View>
       )}
 
       {error && (
-        <View style={styles.errorContainer}>
-          <Text style={[styles.errorText, { color: theme.error }]}>
+        <View className="p-6 items-center">
+          <Text
+            className="text-base text-center mb-4"
+            style={{ color: theme.error }}
+          >
             {error}
           </Text>
           <TouchableOpacity
-            style={[styles.retryButton, { backgroundColor: theme.primary }]}
+            className="px-6 py-3 rounded-lg"
+            style={{ backgroundColor: theme.primary }}
             onPress={() => {
               fetchCategories();
               fetchOffers();
             }}
+            activeOpacity={0.8}
           >
-            <Text style={styles.retryButtonText}>Retry</Text>
+            <Text className="text-white text-sm font-medium">Retry</Text>
           </TouchableOpacity>
         </View>
       )}
 
-      <View style={styles.categoriesSection}>
+      <View className="mb-6">
         <FlatList
           data={categories}
           renderItem={renderCategoryItem}
           keyExtractor={(item) => item.id}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoriesList}
+          contentContainerStyle={{
+            paddingHorizontal: 24,
+            gap: 12,
+            paddingBottom: 5,
+          }}
         />
       </View>
 
-      <View style={styles.offersSection}>
-        <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>
+      <View className="flex-1">
+        <View className="flex-row justify-between items-center px-6 mb-4">
+          <Text className="text-xl font-bold" style={{ color: theme.text }}>
             {selectedCategory
               ? categories.find((c) => c.id === selectedCategory)?.name
               : 'All Offers'}
           </Text>
-          <Text style={[styles.offersCount, { color: theme.textSecondary }]}>
+          <Text className="text-sm" style={{ color: theme.textSecondary }}>
             {filteredOffers.length} offers
           </Text>
         </View>
@@ -200,175 +228,14 @@ export default function CategoriesScreen() {
           renderItem={renderOfferItem}
           keyExtractor={(item) => item.id}
           numColumns={2}
-          contentContainerStyle={styles.offersList}
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            gap: 16,
+            paddingBottom: 100,
+          }}
           showsVerticalScrollIndicator={false}
         />
       </View>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingTop: 20,
-  },
-  header: {
-    paddingHorizontal: 24,
-    paddingBottom: 24,
-  },
-  title: {
-    fontSize: 28,
-    fontFamily: 'Inter-Bold',
-  },
-  categoriesSection: {
-    marginBottom: 24,
-  },
-  categoriesList: {
-    paddingHorizontal: 24,
-    gap: 12,
-    paddingBottom: 5,
-  },
-  categoryCard: {
-    width: 120,
-    height: 140,
-    borderRadius: 16,
-    padding: 5,
-    borderWidth: 2,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  categoryImage: {
-    width: '100%',
-    height: 70,
-    borderRadius: 8,
-    marginBottom: 8,
-  },
-  categoryContent: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  categoryName: {
-    fontSize: 14,
-    fontFamily: 'Inter-Bold',
-    textAlign: 'center',
-    marginBottom: 2,
-  },
-  categoryDescription: {
-    fontSize: 10,
-    fontFamily: 'Inter-Regular',
-    textAlign: 'center',
-    lineHeight: 12,
-  },
-  offersSection: {
-    flex: 1,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-    marginBottom: 16,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontFamily: 'Inter-Bold',
-  },
-  offersCount: {
-    fontSize: 14,
-    fontFamily: 'Inter-Regular',
-  },
-  offersList: {
-    paddingHorizontal: 16,
-    gap: 16,
-    paddingBottom: 100,
-  },
-  offerCard: {
-    flex: 0.5,
-    borderRadius: 16,
-    overflow: 'hidden',
-    borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 3,
-    margin: 8,
-  },
-  offerImage: {
-    width: '100%',
-    height: 120,
-  },
-  discountBadge: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    backgroundColor: '#FF6B35',
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: 4,
-  },
-  discountText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontFamily: 'Inter-Bold',
-  },
-  offerContent: {
-    padding: 12,
-  },
-  offerTitle: {
-    fontSize: 14,
-    fontFamily: 'Inter-Bold',
-    marginBottom: 4,
-    lineHeight: 18,
-  },
-  restaurantName: {
-    fontSize: 12,
-    fontFamily: 'Inter-Regular',
-    marginBottom: 8,
-  },
-  priceContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  originalPrice: {
-    fontSize: 12,
-    fontFamily: 'Inter-Regular',
-    textDecorationLine: 'line-through',
-  },
-  discountedPrice: {
-    fontSize: 16,
-    fontFamily: 'Inter-Bold',
-  },
-  loadingContainer: {
-    padding: 24,
-    alignItems: 'center',
-  },
-  loadingText: {
-    fontSize: 16,
-    fontFamily: 'Inter-Regular',
-  },
-  errorContainer: {
-    padding: 24,
-    alignItems: 'center',
-  },
-  errorText: {
-    fontSize: 16,
-    fontFamily: 'Inter-Regular',
-    textAlign: 'center',
-    marginBottom: 16,
-  },
-  retryButton: {
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
-  },
-  retryButtonText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontFamily: 'Inter-Medium',
-  },
-});

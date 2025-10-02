@@ -265,7 +265,7 @@ export default function SettingScreen() {
         {
           icon: User,
           label: 'Personal Information',
-          action: () => router.push('/personal-info'),
+          action: () => router.push('/in_app_screens/personal-info'),
         },
       ],
     },
@@ -276,7 +276,7 @@ export default function SettingScreen() {
         {
           icon: Palette,
           label: 'Appearance',
-          action: () => router.push('/appearance'),
+          action: () => router.push('/in_app_screens/appearance'),
         },
       ],
     },
@@ -304,7 +304,7 @@ export default function SettingScreen() {
         {
           icon: HelpCircle,
           label: 'Help Center',
-          action: () => router.push('/help-center'),
+          action: () => router.push('/in_app_screens/help-center'),
         },
       ],
     },

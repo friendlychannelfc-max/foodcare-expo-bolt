@@ -1,11 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, ColorValue } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { CheckCircle, CircleSlash2, Copy, X } from 'lucide-react-native';
+import { CircleSlash2, Copy, X } from 'lucide-react-native';
 import { useTheme } from '@/hooks/useTheme';
 import { useAlert } from '@/providers/AlertProvider';
-import { router } from 'expo-router';
-import { spacing, borderRadius, fontSize, shadows } from '@/constants/theme';
+import { LinearGradient } from 'expo-linear-gradient';
 
 interface OrderCancelModalProps {
   visible: boolean;
@@ -20,7 +19,7 @@ export default function OrderCancelModal({
   onCancel,
   orderNumber,
 }: OrderCancelModalProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const { showAlert } = useAlert();
 
   const handleCopyOrderNumber = async () => {
@@ -32,199 +31,153 @@ export default function OrderCancelModal({
     );
   };
 
+  const gradientColors: [ColorValue, ColorValue] = isDark
+    ? ['rgba(45, 45, 45, 0.95)', 'rgba(30, 30, 30, 0.98)']
+    : ['rgba(255, 255, 255, 0.95)', 'rgba(250, 250, 250, 0.98)'];
+
+  const warningGradient: [ColorValue, ColorValue] = isDark
+    ? ['rgba(245, 158, 11, 0.9)', 'rgba(217, 119, 6, 0.95)']
+    : ['rgba(251, 191, 36, 0.9)', 'rgba(245, 158, 11, 0.95)'];
+
   return (
     <Modal visible={visible} transparent animationType="fade">
-      <View style={[styles.modalOverlay]}>
-        <View
-          style={[
-            styles.modalContent,
-            { backgroundColor: theme.card },
-            shadows.xl,
-          ]}
+      <View className="flex-1 bg-black/60 justify-center items-center p-6 md:p-8">
+        <LinearGradient
+          colors={gradientColors}
+          className="w-full max-w-md rounded-3xl overflow-hidden border border-white/10 shadow-2xl"
         >
-          {/* Success Icon */}
-          <View
-            style={[
-              styles.successIconContainer,
-              { backgroundColor: theme.warningLight },
-            ]}
-          >
-            <CircleSlash2 color={theme.warning} size={64} />
-          </View>
-
-          {/* Title */}
-          <Text style={[styles.modalTitle, { color: theme.text }]}>
-            Cancel Order!
-          </Text>
-          <Text style={[styles.modalSubtitle, { color: theme.textSecondary }]}>
-            Are you sure you want to cancel this order ?
-          </Text>
-
-          {/* Order Number */}
-          <View style={styles.orderNumberSection}>
-            <TouchableOpacity
-              style={[
-                styles.orderNumberContainer,
-                { backgroundColor: theme.primary },
-              ]}
-              onPress={handleCopyOrderNumber}
-            >
-              <Text style={[styles.orderNumber, { color: theme.text }]}>
-                {orderNumber}
+          {/* Header with Close Button */}
+          <View className="flex-row justify-between items-center p-6 border-b border-white/10">
+            <View className="flex-row items-center gap-3">
+              <View className="w-10 h-10 rounded-full bg-warning/20 items-center justify-center">
+                <CircleSlash2 color={theme.warning} size={20} />
+              </View>
+              <Text
+                className="text-lg font-inter-bold"
+                style={{ color: theme.text }}
+              >
+                Cancel Order
               </Text>
-              <Copy size={20} color={theme.primaryLight} />
+            </View>
+            <TouchableOpacity
+              onPress={onCancel}
+              className="w-8 h-8 rounded-full bg-white/5 items-center justify-center"
+            >
+              <X color={theme.textSecondary} size={18} />
             </TouchableOpacity>
           </View>
 
-          {/* Action Buttons */}
-          <TouchableOpacity
-            style={[styles.primaryButton, { backgroundColor: theme.warning }]}
-            onPress={onConfirm}
-          >
-            <Text style={styles.primaryButtonText}>Confirm</Text>
-          </TouchableOpacity>
+          {/* Content */}
+          <View className="p-6">
+            {/* Warning Icon */}
+            <View className="items-center mb-6">
+              <LinearGradient
+                colors={warningGradient}
+                style={{ borderRadius: 15 }}
+                className="w-20 h-20 items-center justify-center shadow-lg"
+              >
+                <CircleSlash2 color="#FFFFFF" size={36} />
+              </LinearGradient>
+            </View>
 
-          <TouchableOpacity
-            style={[
-              styles.secondaryButton,
-              { backgroundColor: theme.card, borderColor: theme.border },
-            ]}
-            onPress={onCancel}
-          >
-            <Text style={[styles.secondaryButtonText, { color: theme.text }]}>
-              Go Back
-            </Text>
-          </TouchableOpacity>
-        </View>
+            {/* Title & Description */}
+            <View className="items-center mb-6">
+              <Text
+                className="text-2xl font-inter-bold text-center mb-2"
+                style={{ color: theme.text }}
+              >
+                Cancel This Order?
+              </Text>
+              <Text
+                className="text-base font-inter-regular text-center leading-6"
+                style={{ color: theme.textSecondary }}
+              >
+                This action cannot be undone. The order will be permanently
+                cancelled.
+              </Text>
+            </View>
+
+            {/* Order ID Card */}
+            <View className="mb-6">
+              <Text
+                className="text-sm font-inter-medium mb-2"
+                style={{ color: theme.textSecondary }}
+              >
+                Order Reference
+              </Text>
+              <TouchableOpacity
+                onPress={handleCopyOrderNumber}
+                className="flex-row justify-between items-center p-4 rounded-xl border-2 border-dashed active:scale-95 transition-all"
+                style={{
+                  borderColor: theme.primary + '40',
+                  backgroundColor: theme.card + '08',
+                }}
+              >
+                <Text
+                  className="text-lg font-inter-bold tracking-wide"
+                  style={{ color: theme.primary }}
+                >
+                  #{orderNumber}
+                </Text>
+                <View className="flex-row items-center gap-2">
+                  <View className="w-8 h-8 rounded-lg bg-primary/20 items-center justify-center">
+                    <Copy color={theme.primary} size={16} />
+                  </View>
+                </View>
+              </TouchableOpacity>
+            </View>
+
+            {/* Warning Note */}
+            <View
+              className="p-3 rounded-lg mb-6"
+              style={{ backgroundColor: theme.card + '15' }}
+            >
+              <Text
+                className="text-sm font-inter-medium text-center"
+                style={{ color: theme.warning }}
+              >
+                ⚠️ Cancelled orders cannot be restored
+              </Text>
+            </View>
+
+            {/* Action Buttons */}
+            <View className="gap-3">
+              <TouchableOpacity
+                onPress={onConfirm}
+                className="w-full py-4 rounded-xl "
+              >
+                <LinearGradient
+                  colors={warningGradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={{ borderRadius: 16 }}
+                  className="w-full py-4  items-center"
+                >
+                  <Text className="text-base font-inter-semibold text-white">
+                    Yes, Cancel Order
+                  </Text>
+                </LinearGradient>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={onCancel}
+                className="w-full py-4 rounded-xl border-2 active:scale-95 transition-all"
+                style={{
+                  borderColor: theme.border,
+                  backgroundColor: theme.card,
+                }}
+              >
+                <Text
+                  className="text-base font-inter-semibold text-center"
+                  style={{ color: theme.text }}
+                >
+                  No, Keep Order
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </LinearGradient>
       </View>
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.lg,
-  },
-  modalContent: {
-    width: '100%',
-    maxWidth: 400,
-    borderRadius: borderRadius.xxl,
-    padding: spacing.xl,
-    alignItems: 'center',
-  },
-  successIconContainer: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: spacing.lg,
-  },
-  modalTitle: {
-    fontSize: fontSize['3xl'],
-    fontFamily: 'Inter-Bold',
-    marginBottom: spacing.sm,
-    textAlign: 'center',
-  },
-  modalSubtitle: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-Regular',
-    marginBottom: spacing.xl,
-    textAlign: 'center',
-  },
-  detailsCard: {
-    width: '100%',
-    borderRadius: borderRadius.xl,
-    borderWidth: 1,
-    padding: spacing.lg,
-    marginBottom: spacing.lg,
-  },
-  orderNumberSection: {
-    marginBottom: spacing.md,
-  },
-  label: {
-    fontSize: fontSize.sm,
-    fontFamily: 'Inter-Regular',
-    marginBottom: spacing.sm,
-  },
-  orderNumberContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
-  },
-  orderNumber: {
-    fontSize: fontSize.xl,
-    fontFamily: 'Inter-Bold',
-    letterSpacing: 1,
-  },
-  divider: {
-    height: 1,
-    width: '100%',
-    marginVertical: spacing.md,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
-  instructionsRow: {
-    alignItems: 'flex-start',
-    flexDirection: 'column',
-    gap: spacing.sm,
-  },
-  infoLabel: {
-    fontSize: fontSize.sm,
-    fontFamily: 'Inter-Regular',
-  },
-  infoValue: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-SemiBold',
-  },
-  instructionsText: {
-    fontSize: fontSize.sm,
-    fontFamily: 'Inter-Regular',
-    lineHeight: 20,
-  },
-  noteContainer: {
-    width: '100%',
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
-    borderWidth: 2,
-    marginBottom: spacing.lg,
-  },
-  noteText: {
-    fontSize: fontSize.sm,
-    fontFamily: 'Inter-SemiBold',
-    textAlign: 'center',
-  },
-  primaryButton: {
-    width: '100%',
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-SemiBold',
-  },
-  secondaryButton: {
-    width: '100%',
-    padding: spacing.md,
-    borderRadius: borderRadius.lg,
-    alignItems: 'center',
-    borderWidth: 1,
-  },
-  secondaryButtonText: {
-    fontSize: fontSize.base,
-    fontFamily: 'Inter-SemiBold',
-  },
-});
