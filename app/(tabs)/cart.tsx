@@ -151,7 +151,7 @@ export default function CartScreen() {
 
         <TouchableOpacity
           style={[styles.checkoutButton, { backgroundColor: theme.primary }]}
-          onPress={() => router.push('/in_app_screens/checkout')}
+          onPress={() => router.push('/(in_app_screens)/checkout')}
         >
           <Text style={styles.checkoutButtonText}>Proceed to Checkout</Text>
         </TouchableOpacity>

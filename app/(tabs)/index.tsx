@@ -171,7 +171,7 @@ export default function HomeScreen(): JSX.Element {
           height: CARD_HEIGHTS.HERO,
         }}
         onPress={() =>
-          router.push(`/in_app_screens/offer-details?id=${item.id}`)
+          router.push(`/(in_app_screens)/offer-details?id=${item.id}`)
         }
         activeOpacity={0.9}
       >
@@ -266,7 +266,7 @@ export default function HomeScreen(): JSX.Element {
         }}
         activeOpacity={0.85}
         onPress={() =>
-          router.push(`/in_app_screens/offer-details?id=${offer.id}`)
+          router.push(`/(in_app_screens)/offer-details?id=${offer.id}`)
         }
       >
         <Image
@@ -387,7 +387,7 @@ export default function HomeScreen(): JSX.Element {
           height: CARD_HEIGHTS.OFFER_CARD,
         }}
         onPress={() =>
-          router.push(`/in_app_screens/offer-details?id=${offer.id}`)
+          router.push(`/(in_app_screens)/offer-details?id=${offer.id}`)
         }
         activeOpacity={0.85}
       >
@@ -695,7 +695,7 @@ export default function HomeScreen(): JSX.Element {
                 borderColor: theme.border,
                 backgroundColor: theme.card,
               }}
-              onPress={() => router.push('/in_app_screens/notifications')}
+              onPress={() => router.push('/(in_app_screens)/notifications')}
             >
               <Bell color={theme.textSecondary} size={22} />
               <View
@@ -714,7 +714,7 @@ export default function HomeScreen(): JSX.Element {
               backgroundColor: theme.card,
               borderColor: theme.border,
             }}
-            onPress={() => router.push('/in_app_screens/search')}
+            onPress={() => router.push('/(in_app_screens)/search')}
             activeOpacity={0.7}
           >
             <Search color={theme.textSecondary} size={20} />

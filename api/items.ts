@@ -5,7 +5,9 @@ import { dummyItems } from '@/data/dummyData';
 export interface ItemsApi {
   getItems: (offerId?: string) => Promise<ApiResponse<Item[]>>;
   getItemById: (id: string) => Promise<ApiResponse<Item>>;
-  createItem: (item: Omit<Item, 'id' | 'created_at'>) => Promise<ApiResponse<Item>>;
+  createItem: (
+    item: Omit<Item, 'id' | 'created_at'>
+  ) => Promise<ApiResponse<Item>>;
   updateItem: (id: string, item: Partial<Item>) => Promise<ApiResponse<Item>>;
   deleteItem: (id: string) => Promise<ApiResponse<void>>;
   getItemsByCategory: (category: string) => Promise<ApiResponse<Item[]>>;
@@ -14,11 +16,24 @@ export interface ItemsApi {
 class ItemsApiImpl implements ItemsApi {
   async getItems(offerId?: string): Promise<ApiResponse<Item[]>> {
     try {
-      await new Promise(resolve => setTimeout(resolve, 400));
+      // const response = await apiClient.get('/items');
+      // if(response.success){
+      //   return {
+      //     success: true,
+      //     data: response.data as Item[],
+      //   }
+      // }
+      // else{
+      //   return {
+      //     success: false,
+      //     error: response.error || 'Failed to fetch items',
+      //   };
+      // }
+      await new Promise((resolve) => setTimeout(resolve, 400));
       let items = dummyItems;
-      
+
       if (offerId) {
-        items = dummyItems.filter(item => item.offer_id === offerId);
+        items = dummyItems.filter((item) => item.offer_id === offerId);
       }
 
       return {
@@ -35,9 +50,22 @@ class ItemsApiImpl implements ItemsApi {
 
   async getItemById(id: string): Promise<ApiResponse<Item>> {
     try {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      const item = dummyItems.find(i => i.id === id);
-      
+      // const response = await apiClient.get('/items' + id);
+      // if(response.success){
+      //   return {
+      //     success: true,
+      //     data: response.data as Item,
+      //   }
+      // }
+      // else{
+      //   return {
+      //     success: false,
+      //     error: response.error || 'Failed to fetch item',
+      //   };
+      // }
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const item = dummyItems.find((i) => i.id === id);
+
       if (!item) {
         return {
           success: false,
@@ -57,9 +85,11 @@ class ItemsApiImpl implements ItemsApi {
     }
   }
 
-  async createItem(item: Omit<Item, 'id' | 'created_at'>): Promise<ApiResponse<Item>> {
+  async createItem(
+    item: Omit<Item, 'id' | 'created_at'>
+  ): Promise<ApiResponse<Item>> {
     try {
-      await new Promise(resolve => setTimeout(resolve, 700));
+      await new Promise((resolve) => setTimeout(resolve, 700));
       const newItem: Item = {
         ...item,
         id: Date.now().toString(),
@@ -78,11 +108,14 @@ class ItemsApiImpl implements ItemsApi {
     }
   }
 
-  async updateItem(id: string, item: Partial<Item>): Promise<ApiResponse<Item>> {
+  async updateItem(
+    id: string,
+    item: Partial<Item>
+  ): Promise<ApiResponse<Item>> {
     try {
-      await new Promise(resolve => setTimeout(resolve, 600));
-      const existingItem = dummyItems.find(i => i.id === id);
-      
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      const existingItem = dummyItems.find((i) => i.id === id);
+
       if (!existingItem) {
         return {
           success: false,
@@ -110,9 +143,9 @@ class ItemsApiImpl implements ItemsApi {
 
   async deleteItem(id: string): Promise<ApiResponse<void>> {
     try {
-      await new Promise(resolve => setTimeout(resolve, 400));
-      const itemExists = dummyItems.some(i => i.id === id);
-      
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const itemExists = dummyItems.some((i) => i.id === id);
+
       if (!itemExists) {
         return {
           success: false,
@@ -133,9 +166,9 @@ class ItemsApiImpl implements ItemsApi {
 
   async getItemsByCategory(category: string): Promise<ApiResponse<Item[]>> {
     try {
-      await new Promise(resolve => setTimeout(resolve, 400));
-      const items = dummyItems.filter(item => 
-        item.category.toLowerCase() === category.toLowerCase()
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const items = dummyItems.filter(
+        (item) => item.category.toLowerCase() === category.toLowerCase()
       );
 
       return {

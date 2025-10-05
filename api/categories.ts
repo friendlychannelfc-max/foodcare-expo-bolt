@@ -5,16 +5,35 @@ import { dummyCategories } from '@/data/dummyData';
 export interface CategoriesApi {
   getCategories: () => Promise<ApiResponse<Category[]>>;
   getCategoryById: (id: string) => Promise<ApiResponse<Category>>;
-  createCategory: (category: Omit<Category, 'id' | 'created_at'>) => Promise<ApiResponse<Category>>;
-  updateCategory: (id: string, category: Partial<Category>) => Promise<ApiResponse<Category>>;
+  createCategory: (
+    category: Omit<Category, 'id' | 'created_at'>
+  ) => Promise<ApiResponse<Category>>;
+  updateCategory: (
+    id: string,
+    category: Partial<Category>
+  ) => Promise<ApiResponse<Category>>;
   deleteCategory: (id: string) => Promise<ApiResponse<void>>;
 }
 
 class CategoriesApiImpl implements CategoriesApi {
   async getCategories(): Promise<ApiResponse<Category[]>> {
     try {
+      // const response = await apiClient.get('/categories');
+      // if(response.success){
+      //   return {
+      //     success: true,
+      //     data: response.data as Category[],
+      //   }
+      // }
+      // else{
+      //   return {
+      //     success: false,
+      //     error: response.error || 'Failed to fetch categories',
+      //   };
+      // }
+
       // For now, return dummy data. Replace with actual API call when backend is ready
-      await new Promise(resolve => setTimeout(resolve, 500)); // Simulate network delay
+      await new Promise((resolve) => setTimeout(resolve, 500)); // Simulate network delay
       return {
         success: true,
         data: dummyCategories,
@@ -29,9 +48,22 @@ class CategoriesApiImpl implements CategoriesApi {
 
   async getCategoryById(id: string): Promise<ApiResponse<Category>> {
     try {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      const category = dummyCategories.find(c => c.id === id);
-      
+      // const response = await apiClient.get('/categories/' + id);
+      // if(response.success){
+      //   return {
+      //     success: true,
+      //     data: response.data as Category,
+      //   }
+      // }
+      // else{
+      //   return {
+      //     success: false,
+      //     error: response.error || 'Failed to fetch category',
+      //   };
+      // }
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const category = dummyCategories.find((c) => c.id === id);
+
       if (!category) {
         return {
           success: false,
@@ -51,9 +83,11 @@ class CategoriesApiImpl implements CategoriesApi {
     }
   }
 
-  async createCategory(category: Omit<Category, 'id' | 'created_at'>): Promise<ApiResponse<Category>> {
+  async createCategory(
+    category: Omit<Category, 'id' | 'created_at'>
+  ): Promise<ApiResponse<Category>> {
     try {
-      await new Promise(resolve => setTimeout(resolve, 800));
+      await new Promise((resolve) => setTimeout(resolve, 800));
       const newCategory: Category = {
         ...category,
         id: Date.now().toString(),
@@ -72,11 +106,14 @@ class CategoriesApiImpl implements CategoriesApi {
     }
   }
 
-  async updateCategory(id: string, category: Partial<Category>): Promise<ApiResponse<Category>> {
+  async updateCategory(
+    id: string,
+    category: Partial<Category>
+  ): Promise<ApiResponse<Category>> {
     try {
-      await new Promise(resolve => setTimeout(resolve, 600));
-      const existingCategory = dummyCategories.find(c => c.id === id);
-      
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      const existingCategory = dummyCategories.find((c) => c.id === id);
+
       if (!existingCategory) {
         return {
           success: false,
@@ -104,9 +141,9 @@ class CategoriesApiImpl implements CategoriesApi {
 
   async deleteCategory(id: string): Promise<ApiResponse<void>> {
     try {
-      await new Promise(resolve => setTimeout(resolve, 400));
-      const categoryExists = dummyCategories.some(c => c.id === id);
-      
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const categoryExists = dummyCategories.some((c) => c.id === id);
+
       if (!categoryExists) {
         return {
           success: false,

@@ -28,6 +28,19 @@ class OrdersApiImpl implements OrdersApi {
 
   async getOrders(userId?: string): Promise<ApiResponse<Order[]>> {
     try {
+      // const response = await apiClient.get('/orders');
+      // if(response.success){
+      //   return {
+      //     success: true,
+      //     data: response.data as Order[],
+      //   }
+      // }
+      // else{
+      //   return {
+      //     success: false,
+      //     error: response.error || 'Failed to fetch orders',
+      //   };
+      // }
       await new Promise((resolve) => setTimeout(resolve, 500));
 
       let filteredOrders = this.orders;
@@ -49,6 +62,19 @@ class OrdersApiImpl implements OrdersApi {
   }
 
   async getOrderById(id: string): Promise<ApiResponse<Order>> {
+    // const response = await apiClient.get('/orders' + id);
+    // if(response.success){
+    //   return {
+    //     success: true,
+    //     data: response.data as Order,
+    //   }
+    // }
+    // else{
+    //   return {
+    //     success: false,
+    //     error: response.error || 'Failed to fetch order',
+    //   };
+    // }
     try {
       await new Promise((resolve) => setTimeout(resolve, 300));
 
@@ -76,6 +102,22 @@ class OrdersApiImpl implements OrdersApi {
     orderData: Omit<Order, 'id' | 'createdAt'>
   ): Promise<ApiResponse<Order>> {
     try {
+      // const response = await apiClient.post('/orders', orderData);
+      // if(response.success){
+      //   const newOrder = response.data as Order;
+      //   this.orders.push(newOrder);
+      //   return {
+      //     success: true,
+      //     data: response.data as Order,
+      //     message: 'Order placed successfully',
+      //   }
+      // }
+      // else{
+      //   return {
+      //     success: false,
+      //     error: response.error || 'Failed to create order',
+      //   };
+      // }
       await new Promise((resolve) => setTimeout(resolve, 800));
 
       const newOrder: OrderWithStatus = {
@@ -106,6 +148,38 @@ class OrdersApiImpl implements OrdersApi {
     status: OrderStatus
   ): Promise<ApiResponse<Order>> {
     try {
+      // const orderIndex = this.orders.findIndex((o) => o.id === id);
+      // if (orderIndex === -1) {
+      //   return {
+      //     success: false,
+      //     error: 'Order not found',
+      //   };
+      // }
+      // const response = await apiClient.put('/orders' + id, { status });
+      // if(response.success){
+      // const updatedOrder = response.data as Order
+
+      // this.orders[orderIndex] = {
+      //   ...this.orders[orderIndex],
+      //   status: updatedOrder.status,
+      // };
+
+      // return {
+      //   success: true,
+      //   data: this.orders[orderIndex],
+      //   message: `Order status updated to ${status}`,
+      // };
+      //   return {
+      //     success: true,
+      //     data: response.data as Order,
+      //   }
+      // }
+      // else{
+      //   return {
+      //     success: false,
+      //     error: response.error || 'Failed to update order status',
+      //   };
+      // }
       await new Promise((resolve) => setTimeout(resolve, 400));
 
       const orderIndex = this.orders.findIndex((o) => o.id === id);
@@ -136,6 +210,38 @@ class OrdersApiImpl implements OrdersApi {
 
   async cancelOrder(id: string): Promise<ApiResponse<void>> {
     try {
+      // const orderIndex = this.orders.findIndex((o) => o.id === id);
+      // if (orderIndex === -1) {
+      //   return {
+      //     success: false,
+      //     error: 'Order not found',
+      //   };
+      // }
+      // const response = await apiClient.put('/orders' + id, { status: 'CANCELLED' });
+      // if(response.success){
+      // const updatedOrder = response.data as Order
+
+      // this.orders[orderIndex] = {
+      //   ...this.orders[orderIndex],
+      //   status: updatedOrder.status,
+      // };
+
+      // return {
+      //   success: true,
+      //   data: this.orders[orderIndex],
+      //   message: `Order status updated to ${status}`,
+      // };
+      //   return {
+      //     success: true,
+      //     data: response.data as Order,
+      //   }
+      // }
+      // else{
+      //   return {
+      //     success: false,
+      //     error: response.error || 'Failed to update order status',
+      //   };
+      // }
       await new Promise((resolve) => setTimeout(resolve, 600));
 
       const orderIndex = this.orders.findIndex((o) => o.id === id);

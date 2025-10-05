@@ -96,7 +96,7 @@ export default function CategoriesScreen() {
         elevation: 3,
       }}
       onPress={() =>
-        router.push(`/in_app_screens/offer-details?id=${offer.id}`)
+        router.push(`/(in_app_screens)/offer-details?id=${offer.id}`)
       }
       activeOpacity={0.8}
     >

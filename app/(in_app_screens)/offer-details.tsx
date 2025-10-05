@@ -57,7 +57,9 @@ export default function OfferDetailsScreen() {
         styles.itemCard,
         { backgroundColor: theme.card, borderColor: theme.border },
       ]}
-      onPress={() => router.push(`/in_app_screens/item-details?id=${item.id}`)}
+      onPress={() =>
+        router.push(`/(in_app_screens)/item-details?id=${item.id}`)
+      }
     >
       <Image source={item.image_url} style={styles.itemImage} />
       <View style={styles.itemContent}>

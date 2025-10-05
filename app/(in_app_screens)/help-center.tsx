@@ -11,12 +11,9 @@ import {
 import { router } from 'expo-router';
 import {
   ArrowLeft,
-  HelpCircle,
   Mail,
   Phone,
-  MessageCircle,
   FileText,
-  ChevronRight,
   ExternalLink,
   Plus,
   Minus,

@@ -514,7 +514,7 @@ export const dummyOffers: Offer[] = [
     original_price: 52.97,
     discounted_price: 39.99,
     discount_percentage: 25,
-    category_id: '1',
+    category_id: '3',
     category: dummyCategories[0],
     items: [dummyItems[4]],
     rating: 4.8,
