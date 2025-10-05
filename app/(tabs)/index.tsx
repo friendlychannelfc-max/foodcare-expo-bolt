@@ -33,6 +33,8 @@ import {
   SunMoon,
   MapPin,
   Clock,
+  Heart,
+  ShoppingCart,
 } from 'lucide-react-native';
 import { useAppStore } from '@/stores/appStore';
 import { useTheme } from '@/hooks/useTheme';
@@ -42,6 +44,7 @@ import { FilterOptions, Offer } from '@/types/appTypes';
 import FilterModal from '@/components/HomeScreenFilter';
 import { MotiView } from 'moti';
 import { Skeleton } from 'moti/skeleton';
+import { useAlert } from '@/providers/AlertProvider';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const HERO_CARD_WIDTH = SCREEN_WIDTH - 40;
@@ -49,7 +52,7 @@ const HERO_CARD_WIDTH = SCREEN_WIDTH - 40;
 // Fixed heights for consistency
 const CARD_HEIGHTS = {
   HERO: 200,
-  NEAR_YOU: 320,
+  NEAR_YOU: 350,
   OFFER_CARD: 200,
   CATEGORY_CHIP: 56,
 };
@@ -60,7 +63,10 @@ const Spacer = ({ height = 16, width = 0 }) => (
 
 export default function HomeScreen(): JSX.Element {
   const { theme, isDark, setTheme } = useTheme();
-  const { offers, categories, isLoading, refreshData } = useAppStore();
+  const { offers, categories, isLoading, refreshData, addToCart } =
+    useAppStore();
+
+  const { showAlert } = useAlert();
 
   const [refreshing, setRefreshing] = useState(false);
   const [filterVisible, setFilterVisible] = useState(false);
@@ -150,6 +156,11 @@ export default function HomeScreen(): JSX.Element {
     },
     [offers]
   );
+
+  const handleAddToCart = (offer: Offer) => {
+    addToCart(offer);
+    showAlert('Added to cart', `${offer.title} added to cart`, 'success');
+  };
 
   const hasActiveFilters =
     activeFilters &&
@@ -355,10 +366,23 @@ export default function HomeScreen(): JSX.Element {
             </View>
           </View>
 
-          <View className="flex-row justify-between items-center border-t border-t-black/5">
-            <View className="flex-row items-center justify-end w-full gap-2">
+          <View className="flex-row justify-between items-center">
+            <TouchableOpacity
+              onPress={() => handleAddToCart(offer)}
+              className="flex-row items-center gap-1 px-4 py-3 rounded-xl"
+              style={{ backgroundColor: theme.warning }}
+            >
+              <ShoppingCart color={theme.text} size={18} />
               <Text
-                className="text-sm font-inter-regular line-through"
+                className="text-sm font-semibold"
+                style={{ color: theme.text }}
+              >
+                Add To Cart
+              </Text>
+            </TouchableOpacity>
+            <View className="flex-row items-center gap-2">
+              <Text
+                className="text-xs font-inter-regular line-through"
                 style={{ color: theme.textSecondary }}
               >
                 ${offer.original_price}
@@ -688,6 +712,26 @@ export default function HomeScreen(): JSX.Element {
               onPress={() => setTheme(isDark ? 'light' : 'dark')}
             >
               <SunMoon color={theme.textSecondary} size={22} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="w-11 h-11 rounded-xl justify-center items-center border relative"
+              style={{
+                borderColor: theme.border,
+                backgroundColor: theme.card,
+              }}
+              onPress={() => router.push('/(in_app_screens)/favourites')}
+            >
+              <Heart
+                color={theme.textSecondary}
+                fill={theme.error}
+                strokeWidth={0}
+                opacity={0.9}
+                size={22}
+              />
+              <View
+                className="absolute top-2 right-1 w-2 h-2 rounded-full"
+                style={{ backgroundColor: theme.error }}
+              />
             </TouchableOpacity>
             <TouchableOpacity
               className="w-11 h-11 rounded-xl justify-center items-center border relative"
